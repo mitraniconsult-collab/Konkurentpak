@@ -1,4 +1,5 @@
 export const coverMaxBytes = 2 * 1024 * 1024;
+export const coverStoredMaxBytes = 512 * 1024;
 export const coverTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 
 export function validCoverId(value: string) {

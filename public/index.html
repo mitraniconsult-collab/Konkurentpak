@@ -304,7 +304,7 @@
       <nav class="nav__cats" aria-label="Main">
     <details class="nav__dd" id="prodDd">
       <summary data-i18n="navShop"></summary>
-      <div class="nav__menu"><a href="#grid" class="cat" data-cat="slotted" data-i18n="cat_slotted"></a><a href="#grid" class="cat" data-cat="diecut" data-i18n="cat_diecut"></a><a href="#grid" class="cat" data-cat="laminated" data-i18n="cat_laminated"></a><a href="#grid" class="cat" data-cat="custom" data-i18n="cat_custom"></a><a href="#shop" class="all" data-i18n="navAll"></a></div>
+      <div class="nav__menu"><a href="#grid" class="cat" data-cat="slotted" data-i18n="cat_slotted"></a><a href="#grid" class="cat" data-cat="diecut" data-i18n="cat_diecut"></a><a href="#grid" class="cat" data-cat="laminated" data-i18n="cat_laminated"></a><a href="#grid" class="cat" data-cat="custom" data-i18n="cat_custom"></a><a href="/bg/products" data-catalogue-link class="all" data-i18n="navAll"></a></div>
     </details>
     <a href="#season" data-i18n="navCustom"></a><a href="#fabric" data-i18n="navMaterials"></a><a href="#workshop" data-i18n="navAbout"></a><a href="#contacts" data-i18n="navContacts"></a>
   </nav>
@@ -335,7 +335,7 @@
   <div class="px-6 py-5 grid gap-6">
     <form class="sbox" role="search" id="searchForm2"><label class="sr-only" for="q2" data-i18n="search"></label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q2" type="search" data-i18n-ph="searchPh" autocomplete="off"><button type="submit" data-i18n="searchBtn"></button></form>
     <nav class="menu__links" aria-label="Menu">
-      <details open><summary data-i18n="navShop"></summary><div class="sub"><a href="#grid" class="cat" data-cat="slotted" data-i18n="cat_slotted"></a><a href="#grid" class="cat" data-cat="diecut" data-i18n="cat_diecut"></a><a href="#grid" class="cat" data-cat="laminated" data-i18n="cat_laminated"></a><a href="#grid" class="cat" data-cat="custom" data-i18n="cat_custom"></a><a href="#shop" data-i18n="navAll"></a></div></details>
+      <details open><summary data-i18n="navShop"></summary><div class="sub"><a href="#grid" class="cat" data-cat="slotted" data-i18n="cat_slotted"></a><a href="#grid" class="cat" data-cat="diecut" data-i18n="cat_diecut"></a><a href="#grid" class="cat" data-cat="laminated" data-i18n="cat_laminated"></a><a href="#grid" class="cat" data-cat="custom" data-i18n="cat_custom"></a><a href="/bg/products" data-catalogue-link data-i18n="navAll"></a></div></details>
       <a href="#season" data-i18n="navCustom"></a><a href="#fabric" data-i18n="navMaterials"></a><a href="#workshop" data-i18n="navAbout"></a><a href="#contacts" data-i18n="navContacts"></a>
     </nav>
     <div class="flex items-center justify-between gap-4">
@@ -352,7 +352,7 @@
       <h1 class="hero__word load" style="animation-delay:0ms"><span class="sr-only" data-i18n="h1sr"></span><span aria-hidden="true">Конкурентпак</span></h1>
     </div>
     <div class="hero__box" id="heroBox"><div class="load" style="animation-delay:140ms" id="heroArt" aria-hidden="true"></div></div>
-    <a class="hero__cta btn load" style="animation-delay:280ms" href="#shop"><span data-i18n="heroCta"></span> <span aria-hidden="true">→</span></a>
+    <a class="hero__cta btn load" style="animation-delay:280ms" href="/bg/products" data-catalogue-link><span data-i18n="heroCta"></span> <span aria-hidden="true">→</span></a>
   </section>
 
   <!-- catalogue -->
@@ -681,7 +681,9 @@ const I18N = {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-  let lang = store.get('kp_lang', 'bg');
+  const requestedLang = new URLSearchParams(location.search).get('lang');
+  let lang = ['bg','en'].includes(requestedLang) ? requestedLang : store.get('kp_lang', 'bg');
+  if (!['bg','en'].includes(lang)) lang = 'bg';
   const t = (k, ...a) => { const v = I18N[lang][k] ?? I18N.bg[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
   const money = n => new Intl.NumberFormat(lang === 'bg' ? 'bg-BG' : 'en-IE', { style: 'currency', currency: 'EUR' }).format(n);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -724,6 +726,7 @@ const I18N = {
   /* ---------- i18n ---------- */
   function applyLang() {
     document.documentElement.lang = lang;
+    $$('[data-catalogue-link]').forEach(a => a.href = `/${lang}/products`);
     $$('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
     $$('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
     $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
@@ -1045,6 +1048,18 @@ const I18N = {
   addEventListener('resize', onScroll);
 
   applyLang(); onScroll();
+  // Product pages link here with an approved ACTIVE product slug, never an arbitrary HTML fragment.
+  const enquirySlug = new URLSearchParams(location.search).get('quote');
+  if (enquirySlug && /^[a-z0-9][a-z0-9-]{0,119}$/.test(enquirySlug)) {
+    fetch(`/api/products/${encodeURIComponent(enquirySlug)}`).then(async response => {
+      if (!response.ok) return;
+      const { product } = await response.json();
+      if (!product || $('#qDlg').open) return;
+      openQuote('');
+      quoteProduct = { id: product.sku, name: { bg: product.nameBg, en: product.nameEn || product.nameBg } };
+      $('#qFor').textContent = t('quoteFor', pname(quoteProduct));
+    }).catch(() => { /* The general enquiry form remains available from the page. */ });
+  }
 })();
 </script>
 </body>

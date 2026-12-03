@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { productBySlug, publicProduct } from "../../../../lib/catalog";
+import { prisma } from "../../../../lib/prisma";
+import { indexable, localizedName, productStructuredData, safeJsonLd, siteOrigin, validLocale } from "../../../../lib/catalog-seo";
+import { catalogCopy } from "../../../../lib/catalog-copy";
+
+export const dynamic = "force-dynamic";
+type Props = { params: Promise<{ locale: string; slug: string }> };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!validLocale(locale)) return { robots:{index:false} };
+  try {
+    const product = await productBySlug(slug);
+    if (!product) return { title:locale === "bg" ? "Продуктът не е намерен" : "Product not found", robots:{index:false} };
+    const origin=siteOrigin(), name=localizedName(product,locale), description=(locale === "en" ? product.descriptionEn || product.descriptionBg : product.descriptionBg) || name;
+    return { title:`${name} | Конкурент Пак`,description:description.slice(0,160),robots:{index:indexable(),follow:indexable()},alternates:{canonical:`${origin}/${locale}/products/${slug}`,languages:{bg:`${origin}/bg/products/${slug}`,en:`${origin}/en/products/${slug}`}},openGraph:{title:name,description:description.slice(0,160),url:`${origin}/${locale}/products/${slug}`,locale:locale === "bg" ? "bg_BG" : "en_GB",type:"website"} };
+  } catch { return { title:catalogCopy[locale].error, robots:{index:false} }; }
+}
+export default async function ProductPage({params}:Props) {
+  const {locale,slug}=await params;
+  if (!validLocale(locale)) notFound();
+  const t=catalogCopy[locale];
+  let product: Awaited<ReturnType<typeof productBySlug>>;
+  try { product=await productBySlug(slug); }
+  catch { return <><p className="empty" role="status">{t.error}</p><a href={`/${locale}/products`}>{t.back}</a></>; }
+  if (!product) notFound();
+  const name=localizedName(product,locale), category=localizedName(product.category,locale), origin=siteOrigin();
+  const description=(locale === "en" ? product.descriptionEn || product.descriptionBg : product.descriptionBg) || "";
+  let related: typeof product[]=[];
+  try { related=await prisma.product.findMany({where:{status:"ACTIVE",categoryId:product.categoryId,id:{not:product.id}},select:publicProduct,orderBy:{nameBg:"asc"},take:4}); } catch { /* Main product remains usable if recommendations are temporarily unavailable. */ }
+  const breadcrumbs={"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:t.home,item:`${origin}/?lang=${locale}`},{"@type":"ListItem",position:2,name:t.catalog,item:`${origin}/${locale}/products`},{"@type":"ListItem",position:3,name,item:`${origin}/${locale}/products/${slug}`}]};
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(productStructuredData(product,locale,origin))}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(breadcrumbs)}}/>
+    <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={`/?lang=${locale}`}>{t.home}</a><span>/</span><a href={`/${locale}/products`}>{t.catalog}</a><span>/</span><span>{name}</span></nav>
+    <div className="actions" style={{justifyContent:"space-between",marginTop:16}}><a href={`/${locale}/products?category=${encodeURIComponent(product.category.slug)}`}>{category}</a><a href={`/${locale === "bg" ? "en" : "bg"}/products/${slug}`}>{t.lang}</a></div>
+    <section className="product">
+      <div className="product-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="3"><path d="M10 35 60 10 110 35 110 90 60 115 10 90Z M10 35 60 60 110 35 M60 60V115 M35 22 85 47"/></svg></div>
+      <div><h1>{name}</h1><p className="price">{product.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE",{style:"currency",currency:product.currency}).format(product.priceCents/100) : t.quote}</p>{product.priceCents > 0 && <p className="muted">{t.vat}</p>}
+        <dl><div><dt>SKU</dt><dd>{product.sku}</dd></div><div><dt>{t.category}</dt><dd>{category}</dd></div><div><dt>{locale === "bg" ? "Наличност" : "Availability"}</dt><dd>{product.stock > 0 ? `${t.available}: ${product.stock} ${t.units}` : t.unavailable}</dd></div></dl>
+        <a className="button" href={`/?lang=${locale}&quote=${encodeURIComponent(product.slug)}`}>{t.enquiry}</a><p className="muted">{t.contact}</p>
+      </div>
+    </section>
+    {description && <section style={{marginTop:40}}><h2>{t.description}</h2><p className="description">{description}</p></section>}
+    {related.length > 0 && <section className="related"><h2>{t.related}</h2><div className="results">{related.map(p=><article key={p.id}><h2><a href={`/${locale}/products/${p.slug}`}>{localizedName(p,locale)}</a></h2><p>{p.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE",{style:"currency",currency:p.currency}).format(p.priceCents/100) : t.quote}</p><a className="button secondary" href={`/${locale}/products/${p.slug}`}>{t.details}</a></article>)}</div></section>}
+  </>;
+}

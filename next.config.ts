@@ -5,6 +5,12 @@ const config: NextConfig = {
   async rewrites() {
     return { beforeFiles: [{ source: "/", destination: "/index.html" }] };
   },
+  async redirects() {
+    return [
+      { source: "/products", destination: "/bg/products", permanent: false },
+      { source: "/products/:slug", destination: "/bg/products/:slug", permanent: false }
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

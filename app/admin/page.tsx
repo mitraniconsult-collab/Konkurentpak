@@ -159,7 +159,7 @@ export default function AdminPage() {
       .admin .notice{padding:12px;background:#fff0d6;border-radius:7px;margin-top:15px}
       @media(max-width:700px){.admin{padding:20px 12px}.admin .grid{grid-template-columns:1fr}.admin .panel{padding:15px}.admin .table-wrap{overflow-x:auto}}
     `}</style>
-    <div className="toolbar"><div><h1>Конкурент Пак</h1><div className="muted">Управление на продуктовия каталог</div></div><a href="/" style={{color:"#245253"}}>Към магазина ↗</a></div>
+    <div className="toolbar"><div><h1>Конкурент Пак</h1><div className="muted">Управление на продуктовия каталог</div></div><div className="toolbar"><a href="/admin/quotes" style={{color:"#245253"}}>Запитвания</a><a href="/" style={{color:"#245253"}}>Към магазина ↗</a></div></div>
     {!client ? <section className="panel"><h2>Предстои свързване</h2><p>Администрацията ще стане достъпна след конфигуриране на Supabase Auth и базата данни.</p></section>
     : !token ? <section className="panel" style={{maxWidth:440}}><h2>Вход за служители</h2><form onSubmit={login}>
       <label>Имейл<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label>

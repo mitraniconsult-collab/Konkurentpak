@@ -80,9 +80,15 @@ export default function AdminPage() {
     try {
       // Supabase's exact Site URL is the stable preview /admin address. Do not construct redirects from user input.
       const { error } = await client.auth.resetPasswordForEmail(email.trim());
-      setMessage(error
-        ? "Линкът не е изпратен. Изчакайте няколко минути и опитайте отново."
-        : "Ако имейлът е регистриран, ще получите линк за нова парола. Проверете и папка Спам. Отворете линка и задайте новата парола в администрацията.");
+      if (error?.code === "over_email_send_rate_limit") {
+        setMessage("Достигнат е лимитът за изпращане на имейли. Проверете последния получен имейл за смяна на паролата, включително в Спам, и използвайте неговия линк. Ако нямате писмо, изчакайте до един час, преди да поискате ново.");
+      } else if (error?.code === "over_request_rate_limit") {
+        setMessage("Има твърде много заявки. Изчакайте поне минута, преди да поискате нов линк.");
+      } else if (error) {
+        setMessage("Линкът не е изпратен от услугата за имейли. Свържете се с администратора, ако проблемът продължава.");
+      } else {
+        setMessage("Ако имейлът е регистриран, ще получите линк за нова парола. Проверете и папка Спам. Отворете линка и задайте новата парола в администрацията.");
+      }
     } catch { setMessage("Линкът не е изпратен. Проверете връзката си и опитайте отново."); }
     finally { setBusy(false); }
   }

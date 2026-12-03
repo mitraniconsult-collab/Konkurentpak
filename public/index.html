@@ -494,16 +494,18 @@
   <div class="dlg__head"><h2 class="h-dlg" id="qH" data-i18n="quoteTitle"></h2><button class="x" type="button" data-close data-i18n-aria="close">✕</button></div>
   <form id="qForm" class="grid gap-4 p-6">
     <p class="t-body" id="qFor"></p>
+    <label class="field"><span class="t-label" data-i18n="name"></span><input class="inp" name="customerName" required minlength="2" maxlength="120" autocomplete="name"></label>
+    <label hidden aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
     <div class="grid grid-cols-3 gap-3">
-      <label class="field"><span class="t-label" data-i18n="len"></span><input class="inp" type="number" min="1" max="10000" required placeholder="mm"></label>
-      <label class="field"><span class="t-label" data-i18n="wid"></span><input class="inp" type="number" min="1" max="10000" required placeholder="mm"></label>
-      <label class="field"><span class="t-label" data-i18n="hei"></span><input class="inp" type="number" min="1" max="10000" required placeholder="mm"></label>
+      <label class="field"><span class="t-label" data-i18n="len"></span><input class="inp" type="number" name="lengthMm" min="1" max="10000" step="1" required placeholder="mm"></label>
+      <label class="field"><span class="t-label" data-i18n="wid"></span><input class="inp" type="number" name="widthMm" min="1" max="10000" step="1" required placeholder="mm"></label>
+      <label class="field"><span class="t-label" data-i18n="hei"></span><input class="inp" type="number" name="heightMm" min="1" max="10000" step="1" required placeholder="mm"></label>
     </div>
     <div class="grid sm:grid-cols-2 gap-3">
-      <label class="field"><span class="t-label" data-i18n="qtyL"></span><input class="inp" type="number" min="1" required></label>
-      <label class="field"><span class="t-label" data-i18n="email"></span><input class="inp" type="email" required autocomplete="email"></label>
+      <label class="field"><span class="t-label" data-i18n="qtyL"></span><input class="inp" type="number" name="quantity" min="1" max="1000000" step="1" required></label>
+      <label class="field"><span class="t-label" data-i18n="email"></span><input class="inp" type="email" name="email" maxlength="254" required autocomplete="email"></label>
     </div>
-    <label class="field"><span class="t-label" data-i18n="notes"></span><textarea class="inp" rows="3"></textarea></label>
+    <label class="field"><span class="t-label" data-i18n="notes"></span><textarea class="inp" name="notes" maxlength="2000" rows="3"></textarea></label>
     <button class="btn" type="submit" data-i18n="send"></button>
     <p class="note" id="qDone" role="status" hidden></p>
   </form>
@@ -566,7 +568,7 @@ const I18N = {
     demoNote: 'Демо: няма реално плащане и поръчката не се изпраща.', demo: 'Демо', doneTitle: 'Поръчката е приета', doneText: (n, e) => `Номер на поръчката: ${n}. Потвърждение ще бъде изпратено на ${e}.`, continueShopping: 'Продължете пазаруването',
     errFields: 'Моля, попълнете отбелязаните полета.', errTerms: 'Моля, приемете Общите условия.',
     customTag: 'Кутия по ваш размер', customTitle: 'Не намирате нужния размер?', customText: 'Изпратете размерите и количеството и ще ви изготвим оферта за кутия, която да пасне на вашите нужди.', quoteBtn: 'Поискайте оферта',
-    quoteTitle: 'Запитване за оферта', quoteFor: p => `Продукт: ${p}`, quoteGeneric: 'Кутия по ваш размер', len: 'Дължина', wid: 'Ширина', hei: 'Височина', qtyL: 'Количество', send: 'Изпрати запитването', qSent: 'Демо: запитването не се изпраща, но формата работи.',
+    quoteTitle: 'Запитване за оферта', quoteFor: p => `Продукт: ${p}`, quoteGeneric: 'Кутия по ваш размер', len: 'Дължина', wid: 'Ширина', hei: 'Височина', qtyL: 'Количество', send: 'Изпрати запитването', qSent: 'Запитването е получено. Номер:',
     matTitle: 'Видове гофрирани картони', matText: 'Предлагаме гофрирани картони с вълни тип Е, В и С, както и комбинирани Е+С и В+С. Различията се определят от височината и интервала между вълните, което влияе на здравината им.', waveType: 'Тип вълна', waveHeight: 'Височина',
     waveE: '· дисплеи, кутии за пица, козметика', waveB: '· подложки и разделители', waveC: '· транспортни кутии, стъкло, мебели', wave5: '· петслоен', macro: 'Макро', macroCap: 'Трислоен картон: два покривни слоя и един гофриран', macroAria: 'Анимация: профил на гофрирана вълна',
     aboutTitle: 'Кои сме ние', aboutText: 'Надеждният партньор, който ще расте заедно с вас. Избирайки Конкурент Пак, вие стъпвате към иновативни опаковъчни решения, които ще подпомогнат увеличаването на пазарния дял на вашите продукти.', c1: 'продуктови групи', c2: 'типа вълна', c3: 'вида картон: 3- и 5-слоен',
@@ -595,7 +597,7 @@ const I18N = {
     demoNote: 'Demo: no real payment is taken and the order is not sent.', demo: 'Demo', doneTitle: 'Order received', doneText: (n, e) => `Order number: ${n}. A confirmation will be sent to ${e}.`, continueShopping: 'Continue shopping',
     errFields: 'Please complete the highlighted fields.', errTerms: 'Please accept the Terms and Conditions.',
     customTag: 'Custom-size box', customTitle: 'Can’t find your size?', customText: 'Send us the dimensions and quantity and we will prepare a quote for a box that fits your needs.', quoteBtn: 'Request a quote',
-    quoteTitle: 'Request a quote', quoteFor: p => `Product: ${p}`, quoteGeneric: 'Custom-size box', len: 'Length', wid: 'Width', hei: 'Height', qtyL: 'Quantity', send: 'Send request', qSent: 'Demo: the request is not sent, but the form works.',
+    quoteTitle: 'Request a quote', quoteFor: p => `Product: ${p}`, quoteGeneric: 'Custom-size box', len: 'Length', wid: 'Width', hei: 'Height', qtyL: 'Quantity', send: 'Send request', qSent: 'Your enquiry was received. Reference:',
     matTitle: 'Corrugated board types', matText: 'We offer corrugated board in E, B and C flutes, plus the combined E+C and B+C double wall grades. Flute height and pitch decide the board’s strength.', waveType: 'Flute', waveHeight: 'Height',
     waveE: '· displays, pizza boxes, cosmetics', waveB: '· pads and dividers', waveC: '· shipping boxes, glass, furniture', wave5: '· double wall', macro: 'Macro', macroCap: 'Single wall board: two liners and one fluted medium', macroAria: 'Animation: corrugated flute profile',
     aboutTitle: 'Who we are', aboutText: 'A reliable partner that grows with you. Konkurent Pak develops packaging solutions that help your products win market share.', c1: 'product groups', c2: 'flute types', c3: 'board types: single and double wall',
@@ -839,18 +841,51 @@ const I18N = {
   });
 
   /* ---------- quote request ---------- */
+  let quoteProduct = null;
+  let quotePending = false;
   function openQuote(id) {
-    const p = byId[id];
-    $('#qFor').textContent = t('quoteFor', p ? pname(p) : t('quoteGeneric'));
-    $('#qDone').hidden = true; $('#qForm').reset(); $('#qDlg').showModal();
+    // Keep an in-flight request tied to the same form and product.
+    if (quotePending) { $('#qDlg').showModal(); return; }
+    quoteProduct = byId[id] || null;
+    $('#qFor').textContent = t('quoteFor', quoteProduct ? pname(quoteProduct) : t('quoteGeneric'));
+    $('#qDone').hidden = true; $('#qForm').reset();
+    $('#qForm button[type="submit"]').disabled = false;
+    if (quoteProduct?.dims) {
+      ['lengthMm', 'widthMm', 'heightMm'].forEach((name, i) => $('#qForm').elements.namedItem(name).value = quoteProduct.dims[i]);
+    }
+    $('#qDlg').showModal();
   }
-  $('#qForm').addEventListener('submit', e => {
+  $('#qForm').addEventListener('submit', async e => {
     e.preventDefault();
-    // Quote form is a UI preview until database integration and anti-spam checks are complete.
-    $('#qDone').textContent = lang === 'bg'
-      ? 'Формата още не изпраща запитвания. Моля, свържете се с нас по телефон или имейл.'
-      : 'This form does not send enquiries yet. Please contact us by phone or email.';
-    $('#qDone').hidden = false;
+    const form = $('#qForm'), done = $('#qDone'), button = form.querySelector('button[type="submit"]');
+    if (quotePending || !form.reportValidity()) return;
+    quotePending = true; button.disabled = true;
+    form.setAttribute('aria-busy', 'true'); done.hidden = true;
+    const data = new FormData(form);
+    const productNote = quoteProduct ? `Product: ${quoteProduct.id}` : '';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch('/api/quotes', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+        body: JSON.stringify({
+          customerName: data.get('customerName'), email: data.get('email'), website: data.get('website'),
+          lengthMm: Number(data.get('lengthMm')), widthMm: Number(data.get('widthMm')), heightMm: Number(data.get('heightMm')),
+          quantity: Number(data.get('quantity')), notes: [productNote, data.get('notes')].filter(Boolean).join('\n')
+        })
+      });
+      const result = await response.json();
+      if (response.status !== 201 || result.ok !== true || typeof result.reference !== 'string' || !result.reference) throw new Error('not-saved');
+      done.textContent = `${t('qSent')} ${result.reference}`;
+      form.reset(); // Preserve user input on every failure, clear it only after a confirmed save.
+    } catch {
+      done.textContent = lang === 'bg'
+        ? 'Няма потвърждение за получено запитване. Моля, свържете се с нас по телефон или имейл, преди да изпратите отново.'
+        : 'Your enquiry has not been confirmed. Please contact us by phone or email before submitting again.';
+    } finally {
+      clearTimeout(timeout); quotePending = false; form.removeAttribute('aria-busy');
+      button.disabled = false; done.hidden = false;
+    }
   });
 
   /* ---------- one delegated click handler for the whole page ---------- */

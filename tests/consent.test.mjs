@@ -22,7 +22,7 @@ test('no initial optional scripts, reject and withdrawal are one action and shar
  }finally{p.dom.window.close();}
 });
 test('old or expired choices cannot enable optional purposes',()=>{
- for(const stored of [{v:1,analytics:true,expiresAt:Date.now()+1000},{v:2,analytics:true,expiresAt:Date.now()-1}]){const p=page(stored);try{assert.equal(p.dom.window.kpConsent.allows('analytics'),false);assert.equal(p.document.querySelector('#consent-panel').hidden,false);}finally{p.dom.window.close();}}
+ for(const stored of [{v:1,analytics:true,expiresAt:Date.now()+1000},{v:3,analytics:true,expiresAt:Date.now()-1}]){const p=page(stored);try{assert.equal(p.dom.window.kpConsent.allows('analytics'),false);assert.equal(p.document.querySelector('#consent-panel').hidden,false);}finally{p.dom.window.close();}}
 });
 test('homepage language buttons update consent text without losing the choice',async()=>{
  const p=page();try{const button=p.document.createElement('button');button.dataset.lang='en';p.document.body.append(button);button.click();assert.equal(p.document.querySelector('#consent-panel h2').textContent,'Cookie preferences');assert.equal(p.document.querySelector('#consent-panel a').getAttribute('href'),'/en/pages/cookies');}finally{p.dom.window.close();}

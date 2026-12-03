@@ -1,4 +1,4 @@
-export const consentVersion=2;
+export const consentVersion=3;
 export function consentInput(input:unknown){
  if(!input||typeof input!=="object"||Array.isArray(input))return null;
  const data=input as Record<string,unknown>;

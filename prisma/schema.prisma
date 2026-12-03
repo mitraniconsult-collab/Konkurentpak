@@ -116,3 +116,45 @@ model ConsentRecord {
   createdAt DateTime @default(now())
   @@index([consentId,createdAt])
 }
+
+model ChatConversation {
+  environment String @default("preview")
+  id String @id @default(cuid())
+  tokenHash String @unique
+  consentId String
+  locale String @default("bg")
+  status String @default("OPEN")
+  needsReply Boolean @default(true)
+  messages ChatMessage[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime
+  @@index([status,updatedAt])
+  @@index([expiresAt])
+}
+
+model ChatMessage {
+  id String @id @default(cuid())
+  conversationId String
+  conversation ChatConversation @relation(fields:[conversationId],references:[id],onDelete:Cascade)
+  clientId String
+  author String
+  body String
+  createdAt DateTime @default(now())
+  @@unique([conversationId,clientId])
+  @@index([conversationId,createdAt])
+}
+
+model AnalyticsEvent {
+  environment String @default("preview")
+  id String @id @default(cuid())
+  sessionId String
+  path String
+  type String
+  locale String
+  x Int?
+  y Int?
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+  @@index([path,type,createdAt])
+}

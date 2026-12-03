@@ -286,7 +286,7 @@
   }
 </style>
 <style>#fWave,#fColor,#fLen,#fStock,#fPriced{display:none!important}fieldset:has(#fLen),fieldset:has(#fStock){display:none!important}#cartBtn{display:none!important}</style>
-<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/consent.css">
+<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/consent.css"><link rel="stylesheet" href="/engagement.css">
 </head>
 <body>
 
@@ -933,6 +933,7 @@ const I18N = {
       });
       const result = await response.json();
       if (response.status !== 201 || result.ok !== true || typeof result.reference !== 'string' || !result.reference) throw new Error('not-saved');
+      window.dispatchEvent(new CustomEvent('kp-quote-success'));
       done.textContent = `${t('qSent')} ${result.reference}`;
       form.reset(); // Preserve user input on every failure, clear it only after a confirmed save.
     } catch {
@@ -1034,6 +1035,6 @@ const I18N = {
   }
 })();
 </script>
-<script src="/consent.js" defer></script>
+<script src="/consent.js" defer></script><script src="/engagement.js" defer></script>
 </body>
 </html>

@@ -41,7 +41,7 @@ test('streamed body bounds cannot be bypassed with a missing content-length',asy
  const unicode=JSON.stringify({name:'Б'.repeat(50)});await assert.rejects(boundedJson(request(unicode),80),/body_too_large/);
 });
 test('consent receipts accept only a current version and explicit boolean purposes',()=>{
- const input={consentId:'43ced3f6-352a-4492-b339-4182c7dc6d43',version:2,analytics:false,marketing:false,chat:false,email:'must-not-be-saved@example.com'};
+ const input={consentId:'43ced3f6-352a-4492-b339-4182c7dc6d43',version:3,analytics:false,marketing:false,chat:false,email:'must-not-be-saved@example.com'};
  const parsed=consentInput(input);assert.equal('email'in parsed,false);assert.equal(parsed.analytics,false);
  for(const invalid of [{...input,version:1},{...input,consentId:'bad'},{...input,analytics:'yes'},{...input,chat:undefined}])assert.equal(consentInput(invalid),null);
 });

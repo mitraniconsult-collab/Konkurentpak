@@ -24,6 +24,7 @@ export default function AdminPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordSetup, setPasswordSetup] = useState(false);
   const [q, setQ] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -39,7 +40,10 @@ export default function AdminPage() {
       if (!session) { setProducts([]); setCategories([]); setForm(null); setNewPassword(""); setConfirmPassword(""); }
     };
     client.auth.getSession().then(({ data }) => sessionState(data.session));
-    const { data: listener } = client.auth.onAuthStateChange((_event, session) => sessionState(session));
+    const { data: listener } = client.auth.onAuthStateChange((event, session) => {
+      sessionState(session);
+      if (event === "PASSWORD_RECOVERY") setPasswordSetup(true);
+    });
     return () => listener.subscription.unsubscribe();
   }, [client]);
 
@@ -56,11 +60,31 @@ export default function AdminPage() {
   useEffect(() => { void load(); }, [load]);
 
   async function login(event: React.FormEvent) {
-    event.preventDefault(); if (!client) return;
+    event.preventDefault(); if (!client || busy) return;
     setBusy(true); setMessage("");
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) setMessage("Неуспешен вход. Проверете данните и правата за достъп.");
-    setBusy(false); setPassword("");
+    try {
+      const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) setMessage(error.code === "over_request_rate_limit"
+        ? "Твърде много опити за вход. Изчакайте няколко минути и опитайте отново."
+        : "Входът е неуспешен. Проверете имейла и паролата или използвайте „Забравена парола“." );
+    } catch { setMessage("Не успяхме да се свържем със системата за вход. Проверете връзката си и опитайте отново."); }
+    finally { setBusy(false); setPassword(""); }
+  }
+
+  async function recoverPassword() {
+    if (!client || busy) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setMessage("Първо попълнете служебния си имейл в полето по-горе."); return;
+    }
+    setBusy(true); setMessage("");
+    try {
+      // Supabase's exact Site URL is the stable preview /admin address. Do not construct redirects from user input.
+      const { error } = await client.auth.resetPasswordForEmail(email.trim());
+      setMessage(error
+        ? "Линкът не е изпратен. Изчакайте няколко минути и опитайте отново."
+        : "Ако имейлът е регистриран, ще получите линк за нова парола. Проверете и папка Спам. Отворете линка и задайте новата парола в администрацията.");
+    } catch { setMessage("Линкът не е изпратен. Проверете връзката си и опитайте отново."); }
+    finally { setBusy(false); }
   }
 
   async function setAccountPassword(event: React.FormEvent) {
@@ -134,9 +158,9 @@ export default function AdminPage() {
     : !token ? <section className="panel" style={{maxWidth:440}}><h2>Вход за служители</h2><form onSubmit={login}>
       <label>Имейл<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
       <label>Парола<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
-      <button disabled={busy}>Вход</button></form></section>
+      <button disabled={busy}>Вход</button></form><button type="button" className="secondary" style={{marginTop:12}} disabled={busy} onClick={()=>void recoverPassword()}>Забравена парола</button></section>
     : <>
-      <section className="panel"><details><summary style={{cursor:"pointer",fontWeight:600}}>Задайте парола след покана или сменете текущата</summary>
+      <section className="panel"><details open={passwordSetup} onToggle={e=>setPasswordSetup(e.currentTarget.open)}><summary style={{cursor:"pointer",fontWeight:600}}>Задайте парола след покана или сменете текущата</summary>
         <p className="muted">След първото влизане чрез покана задайте собствена парола за следващите влизания.</p>
         <form onSubmit={setAccountPassword} style={{maxWidth:440}}>
           <label>Нова парола<input type="password" autoComplete="new-password" required minLength={12} value={newPassword} onChange={e=>setNewPassword(e.target.value)}/></label>

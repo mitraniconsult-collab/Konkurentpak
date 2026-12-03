@@ -35,7 +35,8 @@ export async function GET(request: Request) {
     const raw = e?.code ?? e?.errorCode;
     const code = typeof raw === "string" && /^P\d{4}$/.test(raw) ? raw : "UNKNOWN";
     console.error("catalog_database_failure", { code });
-    return NextResponse.json({ error: "Каталогът временно не е достъпен." }, { status: 503 });
+    const diagnostic = process.env.VERCEL_ENV === "preview" ? { "X-Catalog-Diagnostic": code } : undefined;
+    return NextResponse.json({ error: "Каталогът временно не е достъпен." }, { status: 503, headers: diagnostic });
   }
 }
 

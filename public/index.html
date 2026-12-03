@@ -288,6 +288,7 @@
     .count { --n: var(--to); }
   }
 </style>
+<style>#fWave,#fColor,#fLen,#fStock,#fPriced{display:none!important}fieldset:has(#fLen),fieldset:has(#fStock){display:none!important}#cartBtn{display:none!important}</style>
 </head>
 <body>
 
@@ -364,7 +365,7 @@
         <button class="btn btn--ghost filters__toggle" type="button" id="filtersToggle" aria-controls="filters" aria-expanded="false" data-i18n="filters"></button>
         <label class="flex items-center gap-3"><span class="t-label" data-i18n="sort"></span>
           <select class="sel" id="sort" style="width:auto">
-            <option value="pop" data-i18n="sortPop"></option><option value="asc" data-i18n="sortAsc"></option><option value="desc" data-i18n="sortDesc"></option><option value="name" data-i18n="sortName"></option>
+            <option value="pop" data-i18n="sortPop"></option><option value="name" data-i18n="sortName"></option>
           </select>
         </label>
       </div>
@@ -395,7 +396,7 @@
         <p class="t-label pb-5" id="count" style="color:var(--mid)" aria-live="polite"></p>
         <div class="grid-products" id="grid"></div>
         <div class="empty" id="empty" hidden><p class="t-name" data-i18n="noResults"></p></div>
-        <p class="note pt-10"><span class="t-label tag--sample" data-i18n="sample"></span>&nbsp; <span data-i18n="sampleNote"></span></p>
+        
       </div>
     </div>
   </section>
@@ -596,29 +597,13 @@
 </div>
 
 <script>
-/* ============================================================
-   SAMPLE CATALOGUE — replace with Konkurent Pak's real price list.
-   price: [[minQty, € per piece excl. VAT], ...]; null = quote only.
-   stock: pieces in stock; null = made to order.
-   ============================================================ */
-const PRODUCTS = [
-  { id: 'rsc-200', cat: 'slotted', wave: 'B', color: 'brown', dims: [200, 150, 100], stock: 2400, pop: 9, art: 'box', name: { bg: 'Кашон FEFCO 0201', en: 'Shipping box FEFCO 0201' }, desc: { bg: 'Стандартен слотерен кашон с четири капака. Трислоен картон, B-вълна.', en: 'Standard four-flap slotted box. Single wall board, B flute.' }, price: [[1, .42], [100, .34], [500, .27]] },
-  { id: 'rsc-300', cat: 'slotted', wave: 'B', color: 'brown', dims: [300, 200, 200], stock: 1800, pop: 10, art: 'box', name: { bg: 'Кашон FEFCO 0201', en: 'Shipping box FEFCO 0201' }, desc: { bg: 'Универсален размер за е-търговия и склад. Трислоен картон, B-вълна.', en: 'All-round size for e-commerce and storage. Single wall, B flute.' }, price: [[1, .68], [100, .55], [500, .44]] },
-  { id: 'rsc-400', cat: 'slotted', wave: 'C', color: 'brown', dims: [400, 300, 300], stock: 950, pop: 8, art: 'box', name: { bg: 'Кашон FEFCO 0201', en: 'Shipping box FEFCO 0201' }, desc: { bg: 'Транспортен кашон от С-вълна за по-голяма устойчивост на натиск.', en: 'Shipping box in C flute for higher crush resistance.' }, price: [[1, 1.15], [100, .94], [500, .78]] },
-  { id: 'rsc-600', cat: 'slotted', wave: 'BC', color: 'brown', dims: [600, 400, 400], stock: 0, pop: 6, art: 'box', name: { bg: 'Кашон петслоен FEFCO 0201', en: 'Double wall box FEFCO 0201' }, desc: { bg: 'Петслоен картон, ВС-вълна. За тежки товари и палетизиране.', en: 'Double wall board, BC flute. For heavy loads and palletising.' }, price: [[1, 2.4], [100, 1.95], [500, 1.62]] },
-  { id: 'mailer', cat: 'diecut', wave: 'E', color: 'white', dims: [250, 180, 80], stock: 1200, pop: 9, art: 'img/CRW_1230.jpg', name: { bg: 'Щанцова кутия за поща', en: 'Die-cut mailer box' }, desc: { bg: 'Бяла щанцова кутия със заключващ се капак. Е-вълна, подходяща за печат.', en: 'White die-cut box with a locking lid. E flute, print ready.' }, price: [[1, .58], [100, .47], [500, .38]] },
-  { id: 'window', cat: 'diecut', wave: 'E', color: 'white', dims: [300, 150, 80], stock: 640, pop: 7, art: 'img/CRW_1233.jpg', name: { bg: 'Щанцова кутия с прозорец', en: 'Die-cut box with window' }, desc: { bg: 'Бяла кутия с изрязан прозорец, през който се вижда продуктът.', en: 'White box with a cut-out window that shows the product.' }, price: [[1, .72], [100, .58], [500, .47]] },
-  { id: 'tray', cat: 'custom', wave: 'B', color: 'brown', dims: [400, 300, 60], stock: 1500, pop: 5, art: 'img/CRW_1301.jpg', name: { bg: 'Табла от велпапе', en: 'Corrugated tray' }, desc: { bg: 'Отворена табла за плодове, зеленчуци и вътрешна логистика.', en: 'Open tray for produce and internal logistics.' }, price: [[1, .52], [100, .42], [500, .34]] },
-  { id: 'printed', cat: 'slotted', wave: 'B', color: 'print', dims: null, stock: null, pop: 7, art: 'img/CRW_1195.jpg', name: { bg: 'Кашон с пълноцветен печат', en: 'Full colour printed box' }, desc: { bg: 'Слотерен кашон с вашия дизайн. Размер и тираж по заявка.', en: 'Slotted box with your design. Size and run length on request.' }, price: null },
-  { id: 'laminated', cat: 'laminated', wave: 'E', color: 'print', dims: null, stock: null, pop: 6, art: 'img/CRW_1376.jpg', name: { bg: 'Каширана продуктова кутия', en: 'Litho-laminated product box' }, desc: { bg: 'Щанцова опаковка с висококачествен офсетов плакат.', en: 'Die-cut pack with a high quality offset printed liner.' }, price: null },
-  { id: 'counter', cat: 'custom', wave: 'E', color: 'print', dims: null, stock: null, pop: 5, art: 'img/CRW_1398.jpg', name: { bg: 'Дисплей за плот', en: 'Counter display' }, desc: { bg: 'Дисплей с отделения за търговска точка, по ваш дизайн.', en: 'Point-of-sale counter display with compartments, to your design.' }, price: null },
-  { id: 'floor', cat: 'custom', wave: 'BC', color: 'print', dims: null, stock: null, pop: 4, art: 'img/CRW_1422.jpg', name: { bg: 'Подов стелаж', en: 'Floor display stand' }, desc: { bg: 'Многорафтов стелаж от велпапе за търговска точка.', en: 'Multi-shelf corrugated floor stand for retail.' }, price: null },
-];
+/* Source-approved made-to-order product ranges; see data/source-catalogue.json. */
+const PRODUCTS = [{"id": "sloterni-opakovki", "cat": "slotted", "wave": "", "color": "", "dims": null, "stock": null, "pop": 4, "art": "/img/catalogue/slotted-01.webp", "name": {"bg": "Слотерни опаковки", "en": "Slotted packaging"}, "desc": {"bg": "Опаковки от велпапе за транспорт и съхранение. Конструкцията се оформя чрез прорези и сгъвки, а печатът може да включва фирмено лого и текст. Размерите, количеството и изпълнението се уточняват с индивидуално запитване.", "en": "Corrugated packaging for shipping and storage, formed with slots and folds. Printing can include a company logo and text. Dimensions, quantities and production details are agreed through an individual enquiry."}, "price": null}, {"id": "shtantsovi-opakovki", "cat": "diecut", "wave": "", "color": "", "dims": null, "stock": null, "pop": 3, "art": "/img/catalogue/diecut-01.webp", "name": {"bg": "Щанцови опаковки", "en": "Die-cut packaging"}, "desc": {"bg": "Щанцови опаковки с различни форми и конструкции за храни, облекло, обувки и други продукти. Възможен е многоцветен флексопечат върху дву-, три- и петслойно велпапе. Конструкцията и тиражът се избират според продукта.", "en": "Die-cut packaging in a range of shapes and constructions for food, clothing, footwear and other products. Multi-colour flexographic printing is available on two-, three- and five-layer corrugated board. Construction and quantities depend on the product."}, "price": null}, {"id": "kashirani-opakovki", "cat": "laminated", "wave": "", "color": "", "dims": null, "stock": null, "pop": 2, "art": "/img/catalogue/laminated-01.webp", "name": {"bg": "Каширани опаковки", "en": "Laminated packaging"}, "desc": {"bg": "Опаковки, които съчетават щанцована конструкция с висококачествен офсетов печат. Подходящи за детайлни изображения и цветни дизайни при представяне на козметика, електроника и други продукти. Изработват се по индивидуален проект.", "en": "Packaging combining a die-cut construction with high-quality offset printing. Suitable for detailed images and colourful designs for cosmetics, electronics and other products. Made to an individual design."}, "price": null}, {"id": "nestandartni-opakovki", "cat": "custom", "wave": "", "color": "", "dims": null, "stock": null, "pop": 1, "art": "/img/catalogue/custom-01.webp", "name": {"bg": "Нестандартни опаковки", "en": "Custom packaging"}, "desc": {"bg": "Опаковки, рекламни дисплеи, стелажи и пана по индивидуално задание. Дизайнът и конструкцията се разработват съобразно продукта и начина на представяне — от идеята до производството. Изпратете запитване за конкретния проект.", "en": "Packaging, promotional displays, stands and panels made to an individual brief. Design and construction are developed around the product and its presentation, from concept to production. Send an enquiry about your project."}, "price": null}];
 const VAT = 0.20; // Bulgarian standard VAT rate
 
 const I18N = {
   bg: {
-    ticker: 'Доставка с Еконт и Спиди ✦ Плащане с карта, банков превод или наложен платеж ✦ По-ниска цена при по-голямо количество ✦ Кутия по ваш размер по запитване',
+    ticker: 'Опаковки по индивидуален проект ✦ Размери и количества по заявка ✦ Разгледайте нашите изпълнения',
     search: 'Търсене', searchPh: 'Кашон, кутия, размер…', navShop: 'Продукти', navAll: 'Всички продукти', navCustom: 'По ваш размер', searchBtn: 'Търси', menu: 'Меню', navMaterials: 'Материали', navAbout: 'За нас', navContacts: 'Контакти', cart: 'Количка',
     h1sr: 'Конкурент Пак — онлайн магазин за опаковки от велпапе', navTag: 'Онлайн магазин', heroCta: 'Към продуктите',
     cat_slotted: 'Слотерни опаковки', cat_diecut: 'Щанцови опаковки', cat_laminated: 'Каширани опаковки', cat_custom: 'Нестандартни опаковки',
@@ -647,7 +632,7 @@ const I18N = {
     ckTitle: 'Бисквитки', ckText: 'Използваме необходими бисквитки, за да работи магазинът. С ваше съгласие използваме и бисквитки за анализ на посещенията и за онлайн чата.', ckNecessary: 'Необходими (винаги активни)', ckAnalytics: 'Анализ на посещенията', ckChat: 'Онлайн чат', ckAll: 'Приемам всички', ckReject: 'Само необходимите', ckSettings: 'Настройки', ckSave: 'Запази избора',
   },
   en: {
-    ticker: 'Delivery with Econt and Speedy ✦ Pay by card, bank transfer or cash on delivery ✦ Lower unit price for larger quantities ✦ Custom-size boxes on request',
+    ticker: 'Custom packaging design ✦ Dimensions and quantities on request ✦ Explore our completed work',
     search: 'Search', searchPh: 'Box, size…', navShop: 'Products', navAll: 'All products', navCustom: 'Custom size box', searchBtn: 'Search', menu: 'Menu', navMaterials: 'Materials', navAbout: 'About', navContacts: 'Contact', cart: 'Cart',
     h1sr: 'Konkurent Pak — online shop for corrugated packaging', navTag: 'Online shop', heroCta: 'See products',
     cat_slotted: 'Slotted boxes', cat_diecut: 'Die-cut boxes', cat_laminated: 'Litho-laminated packs', cat_custom: 'Custom packaging',
@@ -741,8 +726,8 @@ const I18N = {
   /* ---------- filters (state mirrored to the URL so filtered views can be shared) ---------- */
   const params = new URLSearchParams(location.search);
   const state = {
-    q: params.get('q') || '', cat: params.getAll('cat'), wave: params.getAll('wave'), color: params.getAll('color'),
-    len: params.get('len') || '', stock: params.has('stock'), priced: params.has('priced'), sort: params.get('sort') || 'pop',
+    q: params.get('q') || '', cat: params.getAll('cat'), wave: [], color: [],
+    len: '', stock: false, priced: false, sort: params.get('sort') || 'pop',
   };
   const FACETS = { cat: ['#fCat', ['slotted', 'diecut', 'laminated', 'custom'], v => t('cat_' + v)], wave: ['#fWave', ['E', 'B', 'C', 'BC'], v => v], color: ['#fColor', ['brown', 'white', 'print'], v => t('color_' + v)] };
   function buildFilters() {
@@ -805,8 +790,8 @@ const I18N = {
         <div class="card__badges">${p.price ? '' : `<span class="t-label">${esc(t('made'))}</span>`}${p.stock === 0 ? `<span class="t-label">${esc(t('outStock'))}</span>` : ''}</div>
         ${small ? '' : p.price ? `<button class="card__add" type="button" data-add="${p.id}">${esc(t('add'))}</button>` : `<button class="card__add" type="button" data-quote="${p.id}">${esc(t('quote'))}</button>`}
       </div>
-      <h3 class="t-name pt-3"><button class="card__open" type="button" data-open="${p.id}">${esc(pname(p))}</button></h3>
-      <p class="t-label pt-1" style="color:var(--mid)">${esc(t('cat_' + p.cat))} · ${p.wave}</p>
+      <h3 class="t-name pt-3"><a class="card__open" href="/${lang}/products/${p.id}">${esc(pname(p))}</a></h3>
+      <p class="t-label pt-1" style="color:var(--mid)">${esc(t('cat_' + p.cat))}</p>
       <p class="t-name num pt-2" style="color:var(--ink)">${p.price ? `${t('from')} ${money(minPrice(p))} ${t('perPc')}` : esc(t('onRequest'))}</p>
       ${p.price ? `<p class="pt-1"><span class="t-label tag--sample">${esc(t('sample'))}</span></p>` : ''}
     </article>`;
@@ -853,6 +838,7 @@ const I18N = {
   /* ---------- product page ---------- */
   let cur = null;
   function openProduct(id) {
+    location.href = `/${lang}/products/${encodeURIComponent(id)}`; return;
     const p = byId[id]; cur = p;
     $('#pCrumb').textContent = `${t('navShop')} / ${t('cat_' + p.cat)}`;
     $('#pImg').innerHTML = art(p);

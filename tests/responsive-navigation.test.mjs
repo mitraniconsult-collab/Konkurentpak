@@ -12,7 +12,7 @@ test('mobile navigation updates its expanded state on open, selection and native
     menu.querySelector('[data-cat="diecut"]').click();
     assert.equal(menu.open, false);
     assert.equal(toggle.getAttribute('aria-expanded'), 'false');
-    assert.equal(document.querySelectorAll('#grid .card').length, 2);
+    assert.equal(document.querySelectorAll('#grid .card').length, 1);
     toggle.click(); menu.close();
     assert.equal(toggle.getAttribute('aria-expanded'), 'false');
   } finally { dom.window.close(); }
@@ -23,7 +23,7 @@ test('drawer search filters catalogue and closes menu; filter panel remains oper
   try {
     document.querySelector('#menuBtn').click();
     const input = document.querySelector('#q2');
-    input.value = '250'; input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    input.value = 'Щанцови'; input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
     document.querySelector('#searchForm2').dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
     assert.equal(document.querySelector('#menuDlg').open, false);
     assert.equal(document.querySelectorAll('#grid .card').length, 1);

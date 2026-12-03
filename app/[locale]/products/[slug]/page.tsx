@@ -1,3 +1,4 @@
+import { sourceRange, madeToOrder } from "../../../../lib/source-catalogue";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { productBySlug, publicProduct } from "../../../../lib/catalog";
@@ -37,13 +38,14 @@ export default async function ProductPage({params}:Props) {
     <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={`/?lang=${locale}`}>{t.home}</a><span>/</span><a href={`/${locale}/products`}>{t.catalog}</a><span>/</span><span>{name}</span></nav>
     <div className="actions" style={{justifyContent:"space-between",marginTop:16}}><a href={`/${locale}/products?category=${encodeURIComponent(product.category.slug)}`}>{category}</a><a href={`/${locale === "bg" ? "en" : "bg"}/products/${slug}`}>{t.lang}</a></div>
     <section className="product">
-      {product.coverImageKey ? <img className="catalog-cover product-cover" src={coverSrc(product)!} alt={name} fetchPriority="high"/> : <div className="product-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="3"><path d="M10 35 60 10 110 35 110 90 60 115 10 90Z M10 35 60 60 110 35 M60 60V115 M35 22 85 47"/></svg></div>}
+      {(product.coverImageKey || sourceRange(product)) ? <img className="catalog-cover product-cover" src={coverSrc(product) || sourceRange(product)!.images[0].src} alt={name} fetchPriority="high"/> : <div className="product-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="3"><path d="M10 35 60 10 110 35 110 90 60 115 10 90Z M10 35 60 60 110 35 M60 60V115 M35 22 85 47"/></svg></div>}
       <div><h1>{name}</h1><p className="price">{product.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE",{style:"currency",currency:product.currency}).format(product.priceCents/100) : t.quote}</p>{product.priceCents > 0 && <p className="muted">{t.vat}</p>}
-        <dl><div><dt>SKU</dt><dd>{product.sku}</dd></div><div><dt>{t.category}</dt><dd>{category}</dd></div><div><dt>{locale === "bg" ? "Наличност" : "Availability"}</dt><dd>{product.stock > 0 ? `${t.available}: ${product.stock} ${t.units}` : t.unavailable}</dd></div></dl>
+        <dl><div><dt>SKU</dt><dd>{product.sku}</dd></div><div><dt>{t.category}</dt><dd>{category}</dd></div><div><dt>{locale === "bg" ? "Наличност" : "Availability"}</dt><dd>{madeToOrder(product) ? (locale === "bg" ? "Изработка по заявка" : "Made to order") : product.stock > 0 ? `${t.available}: ${product.stock} ${t.units}` : t.unavailable}</dd></div></dl>
         <a className="button" href={`/?lang=${locale}&quote=${encodeURIComponent(product.slug)}`}>{t.enquiry}</a><p className="muted">{t.contact}</p>
       </div>
     </section>
     {description && <section style={{marginTop:40}}><h2>{t.description}</h2><p className="description">{description}</p></section>}
+    {sourceRange(product) && <section className="source-gallery"><h2>{locale === "bg" ? "Примери за изпълнени опаковки" : "Examples of completed packaging"}</h2><p className="muted">{locale === "bg" ? "Снимките показват изпълнения. Размерът, дизайнът, количеството и цената се уточняват с оферта." : "Photos show completed work. Dimensions, design, quantity and price are agreed in a quote."}</p><div className="gallery-grid">{sourceRange(product)!.images.map((img,i)=><a key={img.src} href={img.src} target="_blank" rel="noopener noreferrer" aria-label={`${name} — ${i+1}`}><img src={img.src} alt={`${name} — ${locale === "bg" ? "пример" : "example"} ${i+1}`} loading="lazy" decoding="async" width={800} height={600}/></a>)}</div></section>}
     {related.length > 0 && <section className="related"><h2>{t.related}</h2><div className="results">{related.map(p=><article key={p.id}><h2><a href={`/${locale}/products/${p.slug}`}>{localizedName(p,locale)}</a></h2><p>{p.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE",{style:"currency",currency:p.currency}).format(p.priceCents/100) : t.quote}</p><a className="button secondary" href={`/${locale}/products/${p.slug}`}>{t.details}</a></article>)}</div></section>}
   </>;
 }

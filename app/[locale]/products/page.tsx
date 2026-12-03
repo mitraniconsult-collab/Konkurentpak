@@ -1,3 +1,4 @@
+import { sourceRange, madeToOrder } from "../../../lib/source-catalogue";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { listCatalog } from "../../../lib/catalog";
@@ -36,13 +37,13 @@ export default async function ProductsPage({ params, searchParams }: Props) {
       <div className="actions"><button className="button">{t.apply}</button><a href={`/${locale}/products`}>{t.reset}</a></div>
     </form>
     {!query ? <p className="empty" role="alert">{t.invalid}</p> : !result ? <p className="empty" role="status">{t.error}</p> : <>
-      <p className="muted">{t.results}: {result.total} · {t.vat}</p>
+      <p className="muted">{t.results}: {result.total}</p>
       {!result.products.length ? <div className="empty"><p>{activeFilters ? t.noMatches : t.empty}</p><p>{t.contact}</p><a className="button" href={`/?lang=${locale}#season`}>{t.enquiry}</a></div> : <div className="results">{result.products.map(p=><article key={p.id}>
-        {p.coverImageKey && <img className="catalog-cover" src={coverSrc(p)!} alt="" loading="lazy" decoding="async"/>}
+        {(p.coverImageKey || sourceRange(p)) && <img className="catalog-cover" src={coverSrc(p) || sourceRange(p)!.images[0].src} alt="" loading="lazy" decoding="async"/>}
         <p className="muted">{localizedName(p.category,locale)} · SKU {p.sku}</p>
         <h2><a href={`/${locale}/products/${p.slug}`}>{localizedName(p,locale)}</a></h2>
         <p>{p.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE", { style:"currency",currency:p.currency }).format(p.priceCents/100) : t.quote}</p>
-        <p className="muted">{p.stock > 0 ? `${t.available}: ${p.stock} ${t.units}` : t.unavailable}</p>
+        <p className="muted">{madeToOrder(p) ? (locale === "bg" ? "Изработка по заявка" : "Made to order") : p.stock > 0 ? `${t.available}: ${p.stock} ${t.units}` : t.unavailable}</p>
         <a className="button" href={`/${locale}/products/${p.slug}`}>{t.details}</a>
       </article>)}</div>}
       {result.totalPages > 1 && <nav className="pagination" aria-label={t.page}>{query.page > 1 && <a className="button secondary" href={pageLink(query.page-1)}>{t.previous}</a>}<span>{t.page} {query.page} / {result.totalPages}</span>{query.page < result.totalPages && <a className="button secondary" href={pageLink(query.page+1)}>{t.next}</a>}</nav>}

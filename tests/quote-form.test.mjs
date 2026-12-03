@@ -1,27 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { JSDOM, VirtualConsole } from 'jsdom';
+import { storefront } from './storefront-fixture.mjs';
 
-const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 function page(fetchImpl) {
-  const errors = [];
-  const virtualConsole = new VirtualConsole();
-  virtualConsole.on('jsdomError', e => errors.push(e));
-  const dom = new JSDOM(html, {
-    url: 'https://preview.example.com', runScripts: 'dangerously', virtualConsole,
-    beforeParse(window) {
-      window.tailwind = {}; // CDN styling is outside these interaction tests.
-      window.matchMedia = () => ({ matches: true });
-      window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
-      window.HTMLCanvasElement.prototype.getContext = () => ({});
-      window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-      window.HTMLDialogElement.prototype.close = function () { this.open = false; };
-      window.fetch = fetchImpl;
-    }
-  });
-  assert.deepEqual(errors, [], 'storefront scripts must initialize without errors');
-  const document = dom.window.document;
+  const { dom, document } = storefront(fetchImpl);
   document.querySelector('[data-quote=""]').click();
   const form = document.querySelector('#qForm');
   for (const [name, value] of Object.entries({ customerName: 'Test Customer', email: 'test@example.com', lengthMm: '200', widthMm: '150', heightMm: '100', quantity: '50', notes: 'Test enquiry' })) form.elements.namedItem(name).value = value;

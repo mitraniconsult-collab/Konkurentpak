@@ -20,7 +20,7 @@ export async function listCatalog(query: CatalogQuery) {
     ...(query.q ? { OR: ["nameBg", "nameEn", "sku"].map(key => ({ [key]: { contains: query.q, mode: "insensitive" } })) } : {}),
     ...(query.category ? { category: { slug: query.category } } : {}),
     ...(query.inStock ? { stock: { gt: 0 } } : {}),
-    ...(query.minPrice !== undefined || query.maxPrice !== undefined ? { priceCents: { ...(query.minPrice !== undefined ? { gte: query.minPrice } : {}), ...(query.maxPrice !== undefined ? { lte: query.maxPrice } : {}) } } : {})
+    ...(query.minPrice !== undefined || query.maxPrice !== undefined ? { priceCents: { gt:0, ...(query.minPrice !== undefined ? { gte: query.minPrice } : {}), ...(query.maxPrice !== undefined ? { lte: query.maxPrice } : {}) } } : {})
   };
   const orderBy: Prisma.ProductOrderByWithRelationInput[] = query.sort === "price-asc" ? [{ priceCents: "asc" }, { id: "asc" }] : query.sort === "price-desc" ? [{ priceCents: "desc" }, { id: "asc" }] : [{ nameBg: "asc" }, { id: "asc" }];
   const [products, total, categories] = await prisma.$transaction([

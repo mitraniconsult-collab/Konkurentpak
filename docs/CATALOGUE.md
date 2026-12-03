@@ -26,3 +26,8 @@ Current product schema supports BG/EN names/descriptions, SKU, price, stock and 
 - Automated tests cover navigation/search/filter behavior, enquiry delivery handling, query validation, category/status input and structured-data escaping.
 - Production build and TypeScript checks pass.
 - Authenticated product CRUD and enquiry status changes still require a staff session in the connected browser; password recovery was deferred by the user.
+
+
+## Database connection behavior
+
+For Supabase's shared transaction pooler on port 6543, the Prisma runtime adds `pgbouncer=true` and defaults to one client connection per warm instance. Explicit connection limits/timeouts and TLS options are preserved. Session/direct connection strings are unchanged. This corrects the prepared-statement errors observed during live catalogue QA without exposing or rewriting stored credentials.

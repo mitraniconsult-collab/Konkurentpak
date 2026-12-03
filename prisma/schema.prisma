@@ -107,6 +107,7 @@ model RateLimit {
 }
 
 model ConsentRecord {
+  environment String @default("preview")
   id String @id @default(cuid())
   consentId String
   version Int

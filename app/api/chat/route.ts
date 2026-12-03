@@ -22,7 +22,7 @@ export async function POST(request:Request){
  try{
  const starting=raw.start===true;const suppliedToken=chatToken(request);if(starting&&!suppliedToken)return reply('Invalid chat key',400);const previouslyStarted=starting&&suppliedToken?await prisma.chatConversation.findUnique({where:{tokenHash:chatTokenHash(suppliedToken)},select:{id:true}}):null;const existing=!starting||!!previouslyStarted;const rate=await limitRequest(request,existing?'chat.send':'chat.start',existing?30:5);
  if(!rate.allowed)return NextResponse.json({error:'Твърде много съобщения. Опитайте след няколко минути.'},{status:429,headers:{...headers,'Retry-After':String(rate.retryAfter)}});
- await prisma.chatConversation.deleteMany({where:{expiresAt:{lt:new Date()}}});
+ await prisma.chatConversation.deleteMany({where:{environment:engagementEnvironment(),expiresAt:{lt:new Date()}}});
  if(!existing){
   if(!uuid(raw.consentId)||raw.version!==engagementConsentVersion||!await consentAllows(raw.consentId,'chat'))return reply('Първо разрешете чата в настройките и изчакайте потвърждението.',409);
   const token=suppliedToken!,expiresAt=chatExpiry();

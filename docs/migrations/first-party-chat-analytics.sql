@@ -82,3 +82,5 @@ ALTER TABLE "AnalyticsEvent" ADD CONSTRAINT "analytics_grid_check" CHECK ((type=
 ALTER TABLE "AnalyticsEvent" ADD CONSTRAINT "analytics_click_cells_required" CHECK (type<>'click' OR (x IS NOT NULL AND y IS NOT NULL));
 ALTER TABLE "ChatConversation" ADD COLUMN environment TEXT NOT NULL DEFAULT 'preview';
 ALTER TABLE "AnalyticsEvent" ADD COLUMN environment TEXT NOT NULL DEFAULT 'preview';
+
+ALTER TABLE "ConsentRecord" ADD COLUMN environment TEXT NOT NULL DEFAULT 'preview';

@@ -13,7 +13,7 @@ export async function POST(request:Request){
  const rate=await limitRequest(request,'analytics',120);if(!rate.allowed)return new NextResponse(null,{status:429,headers:{'Retry-After':String(rate.retryAfter)}});
  if(!await consentAllows(data.consentId,'analytics'))return new NextResponse(null,{status:403});
  await prisma.analyticsEvent.create({data:{...data.event,environment:engagementEnvironment()}});
- await prisma.analyticsEvent.deleteMany({where:{createdAt:{lt:new Date(Date.now()-90*86400000)}}});
+ await prisma.analyticsEvent.deleteMany({where:{environment:engagementEnvironment(),createdAt:{lt:new Date(Date.now()-90*86400000)}}});
  return new NextResponse(null,{status:204,headers:{'Cache-Control':'no-store'}});
  }catch{return new NextResponse(null,{status:503});}
 }

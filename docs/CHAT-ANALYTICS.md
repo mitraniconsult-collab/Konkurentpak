@@ -17,7 +17,7 @@ Domain connection and electronic payments remain deferred by the owner. This add
 - Events: pageview, coarse click cell, quote opened, server-confirmed quote success and chat opened. Public paths are allowlisted and contain no query string. Typed form/chat content, DOM text, email, referrer, requester IP, screen recordings and administrative pages are not analytics fields.
 - Random tab-local analytics sessions restart after 30 minutes idle. Clicks are sampled to at most 30 per page, normalized into a 10×10 visible-viewport grid. This is an aggregate click distribution, not replay or an element-based heatmap.
 - `/admin/analytics`: 7/30/90 days, pageviews, pseudonymous sessions, enquiry/chat actions, top pages, daily views in Sofia dates and click cells for a selected page. Ingest is limited to 120 events per client per ten minutes.
-- Events older than 90 days are cleaned on the next ingest. Preview and production events/conversations are partitioned by a server-controlled environment value; test data cannot appear in production dashboard results. Counts cover opted-in browser events, not all visitors, unique people, actual orders or independently verified conversions.
+- Events older than 90 days are cleaned on the next ingest. Preview and production events, conversations, consent receipts, rate-limit keys and retention cleanup are partitioned by a server-controlled environment value; test data cannot appear in production dashboard results. Counts cover opted-in browser events, not all visitors, unique people, actual orders or independently verified conversions.
 
 ## Consent, privacy and access
 

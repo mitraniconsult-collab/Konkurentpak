@@ -30,7 +30,13 @@ export async function GET(request: Request) {
       prisma.product.count({ where })
     ]);
     return NextResponse.json({ products, total, page, limit, totalPages: Math.ceil(total / limit), configured: true }, { headers: { "Cache-Control": "no-store" } });
-  } catch { return NextResponse.json({ error: "Каталогът временно не е достъпен." }, { status: 503 }); }
+  } catch (error) {
+    const e = error as { code?: unknown; errorCode?: unknown; name?: unknown };
+    const raw = e?.code ?? e?.errorCode;
+    const code = typeof raw === "string" && /^P\d{4}$/.test(raw) ? raw : "UNKNOWN";
+    console.error("catalog_database_failure", { code });
+    return NextResponse.json({ error: "Каталогът временно не е достъпен." }, { status: 503 });
+  }
 }
 
 function parseInteger(value: string | null, fallback: number, min: number, max: number) {

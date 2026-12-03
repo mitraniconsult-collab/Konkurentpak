@@ -16,7 +16,8 @@ The admin UI is available at `/admin`, but intentionally cannot operate before t
 
 - Authorized admin/editor can list, search, create, and update products; existing categories are selectable.
 - New products default to `DRAFT`; public catalogue endpoints expose only `ACTIVE` products.
-- No product media uploader, category editor, audit log, per-user history, invitation UI, or order management yet.
+- Administrators can create categories (Bulgarian/English name and unique URL). Editors cannot create categories.
+- No product media uploader, category renaming/deletion, audit log, per-user history, invitation UI, or order management yet.
 - The UI/API do not use Supabase Data API for products. Prisma connects to PostgreSQL only on the server; Supabase Auth verifies the identity and privileged `app_metadata` role.
 - Add rate limiting and audit trails before using this panel for operational production changes.
 

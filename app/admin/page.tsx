@@ -14,6 +14,10 @@ const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 export default function AdminPage() {
   const client = useMemo<SupabaseClient | null>(() => url && key ? createClient(url, key) : null, []);
   const [token, setToken] = useState("");
+  const [role, setRole] = useState("");
+  const [categoryForm, setCategoryForm] = useState({ nameBg: "", nameEn: "", slug: "" });
+  const [categoryBusy, setCategoryBusy] = useState(false);
+  const [categoryMessage, setCategoryMessage] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -29,8 +33,13 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!client) return;
-    client.auth.getSession().then(({ data }) => setToken(data.session?.access_token ?? ""));
-    const { data: listener } = client.auth.onAuthStateChange((_event, session) => setToken(session?.access_token ?? ""));
+    const sessionState = (session: import("@supabase/supabase-js").Session | null) => {
+      setToken(session?.access_token ?? "");
+      setRole(session?.user.app_metadata?.role ?? "");
+      if (!session) { setProducts([]); setCategories([]); setForm(null); setNewPassword(""); setConfirmPassword(""); }
+    };
+    client.auth.getSession().then(({ data }) => sessionState(data.session));
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => sessionState(session));
     return () => listener.subscription.unsubscribe();
   }, [client]);
 
@@ -68,6 +77,22 @@ export default function AdminPage() {
       if (!error) { setNewPassword(""); setConfirmPassword(""); }
     } catch { setPasswordMessage("Няма потвърждение за промяната. Проверете връзката си."); }
     finally { setPasswordBusy(false); }
+  }
+
+  async function createCategory(event: React.FormEvent) {
+    event.preventDefault(); if (!token || categoryBusy) return;
+    setCategoryBusy(true); setCategoryMessage("");
+    try {
+      const response = await fetch("/api/admin/categories", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(categoryForm)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Категорията не е записана.");
+      setCategoryForm({ nameBg: "", nameEn: "", slug: "" });
+      await load(); setCategoryMessage("Категорията е създадена.");
+    } catch (error) { setCategoryMessage(error instanceof Error ? error.message : "Категорията не е записана."); }
+    finally { setCategoryBusy(false); }
   }
 
   async function save(event: React.FormEvent) {
@@ -120,10 +145,20 @@ export default function AdminPage() {
           {passwordMessage && <p role="status">{passwordMessage}</p>}
         </form>
       </details></section>
-      <section className="panel"><div className="toolbar"><h2>Продукти</h2><div className="toolbar"><input aria-label="Търсене" placeholder="Търси по име или SKU" value={q} onChange={e=>setQ(e.target.value)}/><button onClick={()=>setForm({...empty,categoryId:categories[0]?.id??""})}>+ Нов продукт</button><button className="secondary" onClick={()=>void client.auth.signOut()}>Изход</button></div></div>
+      <section className="panel"><div className="toolbar"><h2>Продукти</h2><div className="toolbar"><input aria-label="Търсене" placeholder="Търси по име или SKU" value={q} onChange={e=>setQ(e.target.value)}/><button disabled={!categories.length} onClick={()=>setForm({...empty,categoryId:categories[0]?.id??""})}>+ Нов продукт</button><button className="secondary" onClick={()=>void client.auth.signOut()}>Изход</button></div></div>
         <div className="table-wrap"><table><thead><tr><th>SKU</th><th>Продукт</th><th>Цена</th><th>Наличност</th><th>Статус</th><th></th></tr></thead><tbody>{products.map(p=><tr key={p.id}><td>{p.sku}</td><td>{p.nameBg}</td><td>{(p.priceCents/100).toFixed(2)} €</td><td>{p.stock}</td><td><span className="status">{p.status}</span></td><td><button className="secondary" onClick={()=>setForm({...p})}>Редакция</button></td></tr>)}</tbody></table></div>
         <p className="muted">Показват се до 100 последно редактирани продукта. Новите продукти по подразбиране са чернови.</p>
       </section>
+      {!categories.length && <p className="notice">За да добавите продукт, първо създайте категория.{role !== "admin" && " Свържете се с администратора."}</p>}
+      {role === "admin" && <section className="panel"><h2>Категории</h2>
+        {categories.length > 0 && <ul>{categories.map(c=><li key={c.id}>{c.nameBg} <span className="muted">/{c.slug}</span></li>)}</ul>}
+        <form onSubmit={createCategory}><div className="grid">
+          <label>Име на категорията<input required maxLength={250} value={categoryForm.nameBg} onChange={e=>setCategoryForm({...categoryForm,nameBg:e.target.value})}/></label>
+          <label>Име на категорията на английски<input maxLength={250} value={categoryForm.nameEn} onChange={e=>setCategoryForm({...categoryForm,nameEn:e.target.value})}/></label>
+          <label>URL на категорията<input required maxLength={120} pattern="[a-z0-9][a-z0-9-]*" value={categoryForm.slug} onChange={e=>setCategoryForm({...categoryForm,slug:e.target.value})}/></label>
+        </div><button disabled={categoryBusy}>{categoryBusy?"Създаване…":"Създай категория"}</button></form>
+        {categoryMessage && <p role="status">{categoryMessage}</p>}
+      </section>}
       {form && <section className="panel"><div className="toolbar"><h2>{form.id?"Редакция":"Нов продукт"}</h2><button className="secondary" onClick={()=>setForm(null)}>Затвори</button></div>
         <form onSubmit={save}><div className="grid">
           <label>SKU<input required maxLength={80} value={form.sku} onChange={e=>update({sku:e.target.value})}/></label>

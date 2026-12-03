@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
+import { databaseDiagnostic } from "../../../lib/database-diagnostic";
 export const runtime = "nodejs";
 const str = (x: unknown, max: number) => typeof x === "string" ? x.trim().slice(0, max) : "";
 const int = (x: unknown) => typeof x === "number" && Number.isSafeInteger(x) ? x : NaN;
@@ -17,5 +18,10 @@ export async function POST(request: Request) {
   try {
     const quote = await prisma.quoteRequest.create({ data: { customerName, email, phone: str(body.phone, 50) || null, company: str(body.company, 120) || null, lengthMm, widthMm, heightMm, quantity, material: str(body.material, 120) || null, notes: str(body.notes, 2000) || null } });
     return NextResponse.json({ ok: true, reference: quote.id }, { status: 201 });
-  } catch { return NextResponse.json({ error: "Възникна техническа грешка. Опитайте по-късно." }, { status: 503 }); }
+  } catch (error) {
+    const code = databaseDiagnostic(error);
+    console.error("quote_database_failure", { code });
+    const headers = process.env.VERCEL_ENV === "preview" ? { "X-Quote-Diagnostic": code } : undefined;
+    return NextResponse.json({ error: "Възникна техническа грешка. Опитайте по-късно." }, { status: 503, headers });
+  }
 }

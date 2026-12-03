@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { listCatalog } from "../../../lib/catalog";
 import { parseCatalogQuery } from "../../../lib/catalog-query";
 import { indexable, localizedName, siteOrigin, validLocale } from "../../../lib/catalog-seo";
+import { coverSrc } from "../../../lib/product-media";
 import { catalogCopy } from "../../../lib/catalog-copy";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
     {!query ? <p className="empty" role="alert">{t.invalid}</p> : !result ? <p className="empty" role="status">{t.error}</p> : <>
       <p className="muted">{t.results}: {result.total} · {t.vat}</p>
       {!result.products.length ? <div className="empty"><p>{activeFilters ? t.noMatches : t.empty}</p><p>{t.contact}</p><a className="button" href={`/?lang=${locale}#season`}>{t.enquiry}</a></div> : <div className="results">{result.products.map(p=><article key={p.id}>
+        {p.coverImageKey && <img className="catalog-cover" src={coverSrc(p)!} alt="" loading="lazy" decoding="async"/>}
         <p className="muted">{localizedName(p.category,locale)} · SKU {p.sku}</p>
         <h2><a href={`/${locale}/products/${p.slug}`}>{localizedName(p,locale)}</a></h2>
         <p>{p.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE", { style:"currency",currency:p.currency }).format(p.priceCents/100) : t.quote}</p>

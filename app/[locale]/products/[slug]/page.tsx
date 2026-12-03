@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { productBySlug, publicProduct } from "../../../../lib/catalog";
 import { prisma } from "../../../../lib/prisma";
 import { indexable, localizedName, productStructuredData, safeJsonLd, siteOrigin, validLocale } from "../../../../lib/catalog-seo";
+import { coverSrc } from "../../../../lib/product-media";
 import { catalogCopy } from "../../../../lib/catalog-copy";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function ProductPage({params}:Props) {
     <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={`/?lang=${locale}`}>{t.home}</a><span>/</span><a href={`/${locale}/products`}>{t.catalog}</a><span>/</span><span>{name}</span></nav>
     <div className="actions" style={{justifyContent:"space-between",marginTop:16}}><a href={`/${locale}/products?category=${encodeURIComponent(product.category.slug)}`}>{category}</a><a href={`/${locale === "bg" ? "en" : "bg"}/products/${slug}`}>{t.lang}</a></div>
     <section className="product">
-      <div className="product-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="3"><path d="M10 35 60 10 110 35 110 90 60 115 10 90Z M10 35 60 60 110 35 M60 60V115 M35 22 85 47"/></svg></div>
+      {product.coverImageKey ? <img className="catalog-cover product-cover" src={coverSrc(product)!} alt={name} fetchPriority="high"/> : <div className="product-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="3"><path d="M10 35 60 10 110 35 110 90 60 115 10 90Z M10 35 60 60 110 35 M60 60V115 M35 22 85 47"/></svg></div>}
       <div><h1>{name}</h1><p className="price">{product.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE",{style:"currency",currency:product.currency}).format(product.priceCents/100) : t.quote}</p>{product.priceCents > 0 && <p className="muted">{t.vat}</p>}
         <dl><div><dt>SKU</dt><dd>{product.sku}</dd></div><div><dt>{t.category}</dt><dd>{category}</dd></div><div><dt>{locale === "bg" ? "Наличност" : "Availability"}</dt><dd>{product.stock > 0 ? `${t.available}: ${product.stock} ${t.units}` : t.unavailable}</dd></div></dl>
         <a className="button" href={`/?lang=${locale}&quote=${encodeURIComponent(product.slug)}`}>{t.enquiry}</a><p className="muted">{t.contact}</p>

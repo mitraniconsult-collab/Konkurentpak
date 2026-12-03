@@ -6,7 +6,7 @@ import type { Prisma } from "@prisma/client";
 export const publicProduct = {
   id: true, slug: true, sku: true, nameBg: true, nameEn: true,
   descriptionBg: true, descriptionEn: true, priceCents: true, currency: true,
-  stock: true, updatedAt: true, categoryId: true,
+  stock: true, updatedAt: true, categoryId: true, coverImageKey: true,
   category: { select: { slug: true, nameBg: true, nameEn: true } }
 } satisfies Prisma.ProductSelect;
 

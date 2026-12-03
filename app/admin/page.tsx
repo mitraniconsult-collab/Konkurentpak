@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import { ProductCover } from "./product-cover";
+
 type Category = { id: string; nameBg: string; slug: string };
-type Product = { id: string; sku: string; slug: string; nameBg: string; nameEn: string | null; descriptionBg: string | null; descriptionEn: string | null; priceCents: number; stock: number; status: "DRAFT" | "ACTIVE" | "ARCHIVED"; categoryId: string };
+type Product = { id: string; sku: string; slug: string; nameBg: string; nameEn: string | null; descriptionBg: string | null; descriptionEn: string | null; priceCents: number; stock: number; status: "DRAFT" | "ACTIVE" | "ARCHIVED"; categoryId: string; coverImageKey?: string | null };
 type FormProduct = Omit<Product, "id"> & { id?: string };
 
 const empty: FormProduct = { sku: "", slug: "", nameBg: "", nameEn: "", descriptionBg: "", descriptionEn: "", priceCents: 0, stock: 0, status: "DRAFT", categoryId: "" };
@@ -202,6 +204,7 @@ export default function AdminPage() {
           <label>Описание на български<textarea rows={5} value={form.descriptionBg??""} onChange={e=>update({descriptionBg:e.target.value})}/></label>
           <label>Описание на английски<textarea rows={5} value={form.descriptionEn??""} onChange={e=>update({descriptionEn:e.target.value})}/></label>
         </div><button disabled={busy}>{busy?"Записване…":"Запази продукта"}</button></form>
+        {form.id ? <ProductCover key={form.id} id={form.id} hasCover={Boolean(form.coverImageKey)} token={token}/> : <p className="muted">Запазете продукта, за да добавите основна снимка.</p>}
       </section>}
     </>}
     {message && <div className="notice" role="status">{message}</div>}

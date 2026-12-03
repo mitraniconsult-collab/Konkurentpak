@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
+import { databaseDiagnostic } from "../../../lib/database-diagnostic";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
@@ -31,9 +32,7 @@ export async function GET(request: Request) {
     ]);
     return NextResponse.json({ products, total, page, limit, totalPages: Math.ceil(total / limit), configured: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    const e = error as { code?: unknown; errorCode?: unknown; name?: unknown };
-    const raw = e?.code ?? e?.errorCode;
-    const code = typeof raw === "string" && /^P\d{4}$/.test(raw) ? raw : "UNKNOWN";
+    const code = databaseDiagnostic(error);
     console.error("catalog_database_failure", { code });
     const diagnostic = process.env.VERCEL_ENV === "preview" ? { "X-Catalog-Diagnostic": code } : undefined;
     return NextResponse.json({ error: "Каталогът временно не е достъпен." }, { status: 503, headers: diagnostic });

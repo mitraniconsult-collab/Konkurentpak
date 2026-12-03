@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const data = categoryInput(input);
   if (!data) return NextResponse.json({ error: "Попълнете име и URL с малки латински букви, цифри и тирета." }, { status: 400, headers });
   try {
-    const category = await prisma.category.create({ data, select: { id: true, nameBg: true, slug: true } });
+    const category = await prisma.$transaction(async tx=>{const category=await tx.category.create({data,select:{id:true,nameBg:true,slug:true}});await tx.auditEvent.create({data:{actorId:user.id,action:"category.create",targetId:category.id}});return category;});
     return NextResponse.json({ category }, { status: 201, headers });
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2002") return NextResponse.json({ error: "Категория с този URL вече съществува." }, { status: 409, headers });

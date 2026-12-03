@@ -8,10 +8,7 @@
 <link rel="icon" href="img/favicon-32.png" sizes="32x32">
 <link rel="icon" href="img/favicon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Archivo per brief; Onest only fills Cyrillic glyphs Archivo lacks (agreed fallback) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Onest:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="/styles/utilities.css">
 <style>
   /* Brand colours from konkurentpack.com: accent #245253, body text #323232 */
@@ -289,6 +286,7 @@
   }
 </style>
 <style>#fWave,#fColor,#fLen,#fStock,#fPriced{display:none!important}fieldset:has(#fLen),fieldset:has(#fStock){display:none!important}#cartBtn{display:none!important}</style>
+<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/consent.css">
 </head>
 <body>
 
@@ -470,7 +468,7 @@
     <div><p class="t-label" style="opacity:.6" data-i18n="fHours"></p><p class="pt-2" style="font-size:15px" data-i18n="hours"></p></div>
   </div>
   <p class="pt-10 flex flex-wrap gap-x-6 gap-y-2" style="font-size:14px">
-    <a href="#" data-i18n="terms"></a><a href="#" data-i18n="privacy"></a><a href="#" data-i18n="cookiesLink" id="cookieLink"></a><a href="#" data-i18n="delivery"></a>
+    <a href="/bg/pages/terms" data-page-link="terms" data-i18n="terms"></a><a href="/bg/pages/privacy" data-page-link="privacy" data-i18n="privacy"></a><a href="#" data-i18n="cookiesLink" id="cookieLink"></a><a href="/bg/pages/delivery" data-page-link="delivery" data-i18n="delivery"></a>
   </p>
   <div class="mt-10 pt-8 grid gap-6 md:grid-cols-[auto_1fr] items-center" style="border-top:1px solid rgba(255,255,255,.18)">
     <div class="funding-logos flex gap-4 items-center p-3 rounded-sm" style="background:#fff"><img src="img/eu-financing.png" alt="Финансирано от Европейския съюз" style="height:35px;width:auto"><img src="img/eu-programme.png" alt="Програма Конкурентоспособност и иновации в предприятията" style="height:35px;width:auto"></div>
@@ -716,6 +714,7 @@ const I18N = {
     $$('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
     $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
     $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+    $$('[data-page-link]').forEach(a=>a.href=`/${lang}/pages/${a.dataset.pageLink}`);
     $('#ckSettings').textContent = t($('#ckPrefs').hidden ? 'ckSettings' : 'ckSave');
     buildFilters(); render(); renderCart();
     if ($('#pDlg').open) openProduct(cur.id);
@@ -972,20 +971,7 @@ const I18N = {
   /* ---------- newsletter (prototype: no backend yet) ---------- */
   $('#news').addEventListener('submit', e => { e.preventDefault(); const b = $('#newsBtn'); b.textContent = t('subscribed'); b.disabled = true; });
 
-  /* ---------- cookie consent: nothing optional loads before a choice ---------- */
-  const ck = $('#cookie');
-  const saveConsent = (analytics, chat) => { store.set('kp_consent', { analytics, chat, at: new Date().toISOString(), v: 1 }); ck.hidden = true; $('#ckPrefs').hidden = true; };
-  if (!store.get('kp_consent', null)) ck.hidden = false;
-  $('#ckAll').addEventListener('click', () => saveConsent(true, true));
-  $('#ckReject').addEventListener('click', () => saveConsent(false, false));
-  $('#ckSettings').addEventListener('click', () => {
-    if ($('#ckPrefs').hidden) { $('#ckPrefs').hidden = false; $('#ckSettings').textContent = t('ckSave'); }
-    else saveConsent($('#ckAnalytics').checked, $('#ckChat').checked);
-  });
-  $('#cookieLink').addEventListener('click', e => {
-    e.preventDefault(); const c = store.get('kp_consent', {}) || {};
-    $('#ckAnalytics').checked = !!c.analytics; $('#ckChat').checked = !!c.chat; $('#ckPrefs').hidden = false; $('#ckSettings').textContent = t('ckSave'); ck.hidden = false;
-  });
+  fetch('/api/pages/about').then(r=>r.ok?r.json():null).then(data=>{if(!data?.page)return;const page=data.page;const sync=()=>{const title=$('[data-i18n="aboutTitle"]'),body=$('[data-i18n="aboutText"]');if(title)title.textContent=lang==='en'?page.titleEn:page.titleBg;if(body)body.textContent=lang==='en'?page.bodyEn:page.bodyBg;};sync();$$('[data-lang]').forEach(b=>b.addEventListener('click',sync));}).catch(()=>{});
 
   /* ---------- reveal with 70ms stagger ---------- */
   if ('IntersectionObserver' in window && !reduce) {
@@ -1048,5 +1034,6 @@ const I18N = {
   }
 })();
 </script>
+<script src="/consent.js" defer></script>
 </body>
 </html>

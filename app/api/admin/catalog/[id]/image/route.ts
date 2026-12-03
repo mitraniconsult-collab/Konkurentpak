@@ -14,7 +14,7 @@ const denied = () => reply("Нямате достъп до администра�
 const missing = () => reply("Няма такъв продукт или снимка.",404);
 
 export async function GET(request:Request,{params}:Context) {
-  if (!await authorizeAdmin(request)) return denied();
+  const user=await authorizeAdmin(request);if (!user) return denied();
   const {id} = await params;
   if (!validCoverId(id)) return missing();
   try {
@@ -23,7 +23,7 @@ export async function GET(request:Request,{params}:Context) {
 }
 
 export async function PUT(request:Request,{params}:Context) {
-  if (!await authorizeAdmin(request)) return denied();
+  const user=await authorizeAdmin(request);if (!user) return denied();
   const {id} = await params;
   if (!validCoverId(id)) return missing();
   if (!request.body || Number(request.headers.get("content-length")||0) > coverMaxBytes) {
@@ -56,6 +56,7 @@ export async function PUT(request:Request,{params}:Context) {
       const product = await tx.product.updateMany({where:{id},data:{coverImageKey:randomUUID()}});
       if (!product.count) return false;
       await tx.productCover.upsert({where:{productId:id},create:{productId:id,data:clean},update:{data:clean}});
+      await tx.auditEvent.create({data:{actorId:user.id,action:"product.cover",targetId:id}});
       return true;
     });
     if (!saved) return missing();

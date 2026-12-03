@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 export const publicProduct = {
   id: true, slug: true, sku: true, nameBg: true, nameEn: true,
   descriptionBg: true, descriptionEn: true, priceCents: true, currency: true,
+  material:true,flute:true,colour:true,lengthMm:true,widthMm:true,heightMm:true,
   stock: true, updatedAt: true, categoryId: true, coverImageKey: true,
   category: { select: { slug: true, nameBg: true, nameEn: true } }
 } satisfies Prisma.ProductSelect;
@@ -14,6 +15,8 @@ export const publicProduct = {
 export async function listCatalog(query: CatalogQuery) {
   const where: Prisma.ProductWhereInput = {
     status: "ACTIVE",
+    ...(query.material?{material:query.material}:{}),...(query.flute?{flute:query.flute}:{}),...(query.colour?{colour:query.colour}:{}),
+    ...(query.lengthMm?{lengthMm:query.lengthMm}:{}),...(query.widthMm?{widthMm:query.widthMm}:{}),...(query.heightMm?{heightMm:query.heightMm}:{}),
     ...(query.q ? { OR: ["nameBg", "nameEn", "sku"].map(key => ({ [key]: { contains: query.q, mode: "insensitive" } })) } : {}),
     ...(query.category ? { category: { slug: query.category } } : {}),
     ...(query.inStock ? { stock: { gt: 0 } } : {}),

@@ -1,3 +1,4 @@
+import {materials,flutes,colours,attributeLabels} from "../../../lib/product-attributes";
 import { sourceRange, madeToOrder } from "../../../lib/source-catalogue";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -20,7 +21,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
   if (!validLocale(locale)) notFound();
   const t = catalogCopy[locale], raw = await searchParams, url = new URLSearchParams();
   Object.entries(raw).forEach(([key, value]) => { if (typeof value === "string") url.set(key, value); });
-  const query = parseCatalogQuery(url), activeFilters = !!(query?.q || query?.category || query?.minPrice !== undefined || query?.maxPrice !== undefined || query?.inStock);
+  const query = parseCatalogQuery(url), activeFilters = !!(query?.q || query?.category || query?.minPrice !== undefined || query?.maxPrice !== undefined || query?.inStock || query?.material || query?.flute || query?.colour || query?.lengthMm || query?.widthMm || query?.heightMm);
   let result: Awaited<ReturnType<typeof listCatalog>> | null = null;
   if (query && process.env.DATABASE_URL) { try { result = await listCatalog(query); } catch { /* Display an unavailable state, never invented catalogue entries. */ } }
   const pageLink = (page: number) => { const next = new URLSearchParams(url); next.set("page", String(page)); return `/${locale}/products?${next}`; };
@@ -34,6 +35,10 @@ export default async function ProductsPage({ params, searchParams }: Props) {
       <label>{t.max}<input type="number" name="maxPrice" min="0" max="1000000" step="0.01" defaultValue={typeof raw.maxPrice === "string" ? raw.maxPrice : ""}/></label>
       <label>{t.sort}<select name="sort" defaultValue={query?.sort ?? "name"}><option value="name">{t.name}</option><option value="price-asc">{t.asc}</option><option value="price-desc">{t.desc}</option></select></label>
       <label className="check"><input type="checkbox" name="inStock" value="true" defaultChecked={query?.inStock}/>{t.stock}</label>
+      <details className="attribute-filters"><summary>{locale === "bg" ? "Материал, вълна, цвят и размери" : "Material, flute, colour and dimensions"}</summary><div className="filters">
+        {([['material',locale==='bg'?'Материал':'Material',materials],['flute',locale==='bg'?'Вълна':'Flute',flutes],['colour',locale==='bg'?'Цвят':'Colour',colours]] as const).map(([key,label,values])=><label key={key}>{label}<select name={key} defaultValue={query?.[key]??""}><option value="">{locale==='bg'?'Всички':'Any'}</option>{values.map(value=><option key={value} value={value}>{attributeLabels[locale][value as keyof typeof attributeLabels.bg]??value}</option>)}</select></label>)}
+        {([['lengthMm',locale==='bg'?'Дължина (mm)':'Length (mm)'],['widthMm',locale==='bg'?'Ширина (mm)':'Width (mm)'],['heightMm',locale==='bg'?'Височина (mm)':'Height (mm)']] as const).map(([key,label])=><label key={key}>{label}<input type="number" name={key} min="1" max="10000" step="1" defaultValue={query?.[key]??""}/></label>)}
+      </div><p className="muted">{locale==='bg'?'Размерите са точни стойности. Изделията без зададени характеристики не попадат в съответния филтър.':'Dimensions use exact values. Products without specified attributes do not match those filters.'}</p></details>
       <div className="actions"><button className="button">{t.apply}</button><a href={`/${locale}/products`}>{t.reset}</a></div>
     </form>
     {!query ? <p className="empty" role="alert">{t.invalid}</p> : !result ? <p className="empty" role="status">{t.error}</p> : <>

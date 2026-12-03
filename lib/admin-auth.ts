@@ -12,9 +12,11 @@ export async function authorizeAdmin(request: Request): Promise<{ id: string; ro
 
   // Never trust a client-supplied role or editable user_metadata.
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  try {
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data.user || data.user.is_anonymous) return null;
   const role = data.user.app_metadata?.role;
   if (role !== "admin" && role !== "editor") return null;
   return { id: data.user.id, role };
+  } catch { return null; }
 }

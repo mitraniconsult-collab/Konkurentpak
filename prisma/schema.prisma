@@ -39,6 +39,12 @@ model Product {
   priceCents Int
   currency String @default("EUR")
   stock Int @default(0)
+  material String?
+  flute String?
+  colour String?
+  lengthMm Int?
+  widthMm Int?
+  heightMm Int?
   status ProductStatus @default(DRAFT)
   categoryId String
   category Category @relation(fields:[categoryId],references:[id])
@@ -71,4 +77,42 @@ model ProductCover {
   productId String @id
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   data Bytes
+}
+
+model ContentPage {
+  slug String @id
+  titleBg String
+  titleEn String
+  bodyBg String
+  bodyEn String
+  published Boolean @default(false)
+  legalReviewRequired Boolean @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model AuditEvent {
+  id String @id @default(cuid())
+  actorId String
+  action String
+  targetId String
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}
+
+model RateLimit {
+  key String @id
+  hits Int @default(1)
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model ConsentRecord {
+  id String @id @default(cuid())
+  consentId String
+  version Int
+  analytics Boolean
+  marketing Boolean
+  chat Boolean
+  createdAt DateTime @default(now())
+  @@index([consentId,createdAt])
 }

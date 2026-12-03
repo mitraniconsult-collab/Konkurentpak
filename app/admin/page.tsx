@@ -6,8 +6,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ProductRelations } from "./product-relations";
 import { ProductCover } from "./product-cover";
 
+import {materials,flutes,colours,attributeLabels} from "../../lib/product-attributes";
+
 type Category = { id: string; nameBg: string; slug: string };
-type Product = { id: string; sku: string; slug: string; nameBg: string; nameEn: string | null; descriptionBg: string | null; descriptionEn: string | null; priceCents: number; stock: number; status: "DRAFT" | "ACTIVE" | "ARCHIVED"; categoryId: string; coverImageKey?: string | null };
+type Product = { id: string; sku: string; slug: string; nameBg: string; nameEn: string | null; descriptionBg: string | null; descriptionEn: string | null; priceCents: number; stock: number; status: "DRAFT" | "ACTIVE" | "ARCHIVED"; categoryId: string; coverImageKey?: string | null;material?:string|null;flute?:string|null;colour?:string|null;lengthMm?:number|null;widthMm?:number|null;heightMm?:number|null };
 type FormProduct = Omit<Product, "id"> & { id?: string };
 
 const empty: FormProduct = { sku: "", slug: "", nameBg: "", nameEn: "", descriptionBg: "", descriptionEn: "", priceCents: 0, stock: 0, status: "DRAFT", categoryId: "" };
@@ -162,7 +164,7 @@ export default function AdminPage() {
       .admin .notice{padding:12px;background:#fff0d6;border-radius:7px;margin-top:15px}
       @media(max-width:700px){.admin{padding:20px 12px}.admin .grid{grid-template-columns:1fr}.admin .panel{padding:15px}.admin .table-wrap{overflow-x:auto}}
     `}</style>
-    <div className="toolbar"><div><h1>Конкурент Пак</h1><div className="muted">Управление на продуктовия каталог</div></div><div className="toolbar"><a href="/admin/quotes" style={{color:"#245253"}}>Запитвания</a><a href="/" style={{color:"#245253"}}>Към магазина ↗</a></div></div>
+    <div className="toolbar"><div><h1>Конкурент Пак</h1><div className="muted">Управление на продуктовия каталог</div></div><div className="toolbar"><a href="/admin/pages" style={{color:"#245253"}}>Страници</a><a href="/admin/privacy" style={{color:"#245253"}}>Лични данни</a><a href="/admin/audit" style={{color:"#245253"}}>История</a><a href="/admin/quotes" style={{color:"#245253"}}>Запитвания</a><a href="/" style={{color:"#245253"}}>Към магазина ↗</a></div></div>
     {!client ? <section className="panel"><h2>Предстои свързване</h2><p>Администрацията ще стане достъпна след конфигуриране на Supabase Auth и базата данни.</p></section>
     : !token ? <section className="panel" style={{maxWidth:440}}><h2>Вход за служители</h2><form onSubmit={login}>
       <label>Имейл<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
@@ -202,6 +204,8 @@ export default function AdminPage() {
           <label>Статус<select value={form.status} onChange={e=>update({status:e.target.value as FormProduct["status"]})}><option value="DRAFT">Чернова</option><option value="ACTIVE">Активен</option><option value="ARCHIVED">Архивиран</option></select></label>
           <label>Цена (€)<input type="number" min="0" max="1000000" step="0.01" required value={(form.priceCents/100).toFixed(2)} onChange={e=>update({priceCents:Math.round(Number(e.target.value)*100)})}/></label>
           <label>Наличност<input type="number" min="0" max="10000000" step="1" required value={form.stock} onChange={e=>update({stock:Number(e.target.value)})}/></label>
+          {([['material','Материал',materials],['flute','Вълна',flutes],['colour','Цвят',colours]] as const).map(([field,label,values])=><label key={field}>{label}<select value={form[field]??""} onChange={e=>update({[field]:e.target.value||null})}><option value="">Не е зададено</option>{values.map(value=><option key={value} value={value}>{attributeLabels.bg[value as keyof typeof attributeLabels.bg]??value}</option>)}</select></label>)}
+          {([['lengthMm','Дължина (mm)'],['widthMm','Ширина (mm)'],['heightMm','Височина (mm)']] as const).map(([field,label])=><label key={field}>{label}<input type="number" min="1" max="10000" step="1" value={form[field]??""} onChange={e=>update({[field]:e.target.value===""?null:Number(e.target.value)})}/></label>)}
           <label>Описание на български<textarea rows={5} value={form.descriptionBg??""} onChange={e=>update({descriptionBg:e.target.value})}/></label>
           <label>Описание на английски<textarea rows={5} value={form.descriptionEn??""} onChange={e=>update({descriptionEn:e.target.value})}/></label>
         </div><button disabled={busy}>{busy?"Записване…":"Запази продукта"}</button></form>

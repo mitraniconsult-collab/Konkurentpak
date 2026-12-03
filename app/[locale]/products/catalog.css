@@ -3,3 +3,5 @@
 .catalog-cover{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#f2f5f4;border-radius:10px}.product-cover{aspect-ratio:1/1}
 
 .gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:24px}.gallery-grid img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#f5f2eb;border-radius:8px}.source-gallery{margin-top:40px}.gallery-grid a:focus-visible{outline:3px solid #222;outline-offset:3px}
+
+.attribute-filters{grid-column:1/-1}.attribute-filters summary{cursor:pointer;padding:12px 0}.attribute-filters .filters{margin-top:12px}.page-copy{white-space:pre-wrap;line-height:1.75;max-width:85ch}.legal-note{padding:16px;background:#fff0d6;border-radius:8px}

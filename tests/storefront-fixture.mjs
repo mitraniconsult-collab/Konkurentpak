@@ -16,7 +16,9 @@ export function storefront(fetchImpl) {
       window.HTMLElement.prototype.scrollIntoView = function () {};
       window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
       window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new window.Event('close')); };
-      window.fetch = fetchImpl;
+      window.fetch = (url,options) => url === '/api/pages/about'
+        ? Promise.resolve({ok:false,json:async()=>({})})
+        : fetchImpl ? fetchImpl(url,options) : Promise.reject(new Error('Unexpected request: '+url));
     }
   });
   assert.deepEqual(errors, [], 'storefront scripts must initialize without errors');

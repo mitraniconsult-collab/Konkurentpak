@@ -9,7 +9,7 @@ const headers = {"Cache-Control":"no-store"};
 type Context = {params:Promise<{id:string}>};
 const fields = {id:true,sku:true,nameBg:true,status:true} as const;
 export async function GET(request:Request,{params}:Context) {
-  if (!await authorizeAdmin(request)) return NextResponse.json({error:"Нямате достъп."},{status:401,headers});
+  const user=await authorizeAdmin(request);if (!user) return NextResponse.json({error:"Нямате достъп."},{status:401,headers});
   const {id}=await params;
   const q=(new URL(request.url).searchParams.get("q") ?? "").trim().slice(0,100);
   try {
@@ -23,7 +23,7 @@ export async function GET(request:Request,{params}:Context) {
   } catch { return NextResponse.json({error:"Предложенията временно не са достъпни."},{status:503,headers}); }
 }
 export async function PUT(request:Request,{params}:Context) {
-  if (!await authorizeAdmin(request)) return NextResponse.json({error:"Нямате достъп."},{status:401,headers});
+  const user=await authorizeAdmin(request);if (!user) return NextResponse.json({error:"Нямате достъп."},{status:401,headers});
   const {id}=await params;
   let ids:string[]|null=null;
   try {
@@ -38,7 +38,7 @@ export async function PUT(request:Request,{params}:Context) {
       if(!product)return 404;
       const count=await tx.product.count({where:{id:{in:ids},status:"ACTIVE"}});
       if(count!==ids.length)return 400;
-      await tx.product.update({where:{id},data:{relatedProductIds:ids}});return 200;
+      await tx.product.update({where:{id},data:{relatedProductIds:ids}});await tx.auditEvent.create({data:{actorId:user.id,action:"product.related",targetId:id}});return 200;
     });
     return NextResponse.json(result===200?{ok:true}:{error:result===404?"Продуктът не е намерен.":"Изберете само активни, съществуващи продукти."},{status:result,headers});
   } catch {return NextResponse.json({error:"Свързаните продукти не са запазени."},{status:503,headers});}

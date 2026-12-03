@@ -14,9 +14,18 @@
 
 The existing company website confirms four categories: slotted, die-cut, laminated and custom packaging. Those categories have been created without replacing existing records. Source: https://konkurentpack.com/ and its product category pages.
 
-The existing shop at https://konkurentpack.com/porachka/ currently lists no products. No suitable approved price list was found in the accessible Drive search. Real products, prices, stock and images remain pending an approved source. The homepage retains clearly marked demonstration products; the dedicated live catalogue does not substitute sample records when empty or unavailable.
+The owner approved https://konkurentpack.com/ as the catalogue source on 3 December 2026. Four made-to-order ranges with 59 locally stored photos are now active, with BG/EN descriptions. See `source-catalogue-import.md` for source provenance and limits. Source prices, dimensions and stock were not supplied; no sample prices or quantities are shown. Product covers can be uploaded by authorized staff.
 
-Current product schema supports BG/EN names/descriptions, SKU, price, stock and category. Product-specific image uploads, structured material/dimension attributes, quantity pricing and an approved tax policy still need implementation/data. A price of zero is displayed as price on request and does not create a fabricated free-price Offer in structured data.
+The schema supports BG/EN names/descriptions, SKU, price, stock, category and up to four manually selected related products. Structured material/dimension attributes, quantity pricing and an approved tax policy remain pending. A price of zero is displayed as price on request and does not create an Offer in structured data.
+
+## Related products
+
+- Product pages and `/api/products/:slug` use the same recommendation service.
+- Manual selection appears first in staff-specified order, followed by the same category and then other active catalogue products. Maximum four; no duplicates or self-links.
+- Draft, archived, deleted and missing selections never appear publicly. If only one active product exists, no empty recommendations block is shown.
+- Staff edit recommendations in the product editor after saving the product. Search candidates by SKU/name, select up to four, reorder with arrows, save separately from the product details.
+- `/api/admin/catalog/:id/related` requires staff authorization for GET and PUT. PUT validates IDs, existence and ACTIVE status; clearing the list restores automatic recommendations.
+- Stored selections are an additive text-array column. Migration SQL is in `docs/migrations/add-related-products.sql`; existing records default to an empty selection. No RLS/access policy changes.
 
 ## Verification
 

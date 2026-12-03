@@ -1,3 +1,4 @@
+import { combineRelated, relatedLimit } from "./related-products";
 import { cache } from "react";
 import { prisma } from "./prisma";
 import type { CatalogQuery } from "./catalog-query";
@@ -32,3 +33,17 @@ export const productBySlug = cache(async (slug: string) => {
   return prisma.product.findFirst({ where: { slug, status: "ACTIVE" }, select: publicProduct });
 });
 export type PublicProduct = Prisma.ProductGetPayload<{ select: typeof publicProduct }>;
+
+
+export async function relatedProducts(product: {id:string; categoryId:string}): Promise<PublicProduct[]> {
+  const selection = await prisma.product.findUnique({where:{id:product.id},select:{relatedProductIds:true}});
+  const ids = selection?.relatedProductIds ?? [];
+  const manual = ids.length ? await prisma.product.findMany({where:{status:"ACTIVE",id:{in:ids,not:product.id}},select:publicProduct}) : [];
+  const sameCategory = await prisma.product.findMany({where:{status:"ACTIVE",categoryId:product.categoryId,id:{not:product.id}},select:publicProduct,orderBy:[{nameBg:"asc"},{id:"asc"}],take:relatedLimit});
+  let result = combineRelated(product.id,ids,manual,sameCategory,[]);
+  if (result.length < relatedLimit) {
+    const other = await prisma.product.findMany({where:{status:"ACTIVE",id:{notIn:[product.id,...result.map(p=>p.id)]}},select:publicProduct,orderBy:[{nameBg:"asc"},{id:"asc"}],take:relatedLimit-result.length});
+    result=combineRelated(product.id,ids,manual,sameCategory,other);
+  }
+  return result;
+}

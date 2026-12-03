@@ -43,6 +43,7 @@ model Product {
   categoryId String
   category Category @relation(fields:[categoryId],references:[id])
   createdAt DateTime @default(now())
+  relatedProductIds String[] @default([])
   coverImageKey String?
   coverImage ProductCover?
   updatedAt DateTime @updatedAt

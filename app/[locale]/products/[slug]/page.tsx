@@ -1,8 +1,7 @@
 import { sourceRange, madeToOrder } from "../../../../lib/source-catalogue";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { productBySlug, publicProduct } from "../../../../lib/catalog";
-import { prisma } from "../../../../lib/prisma";
+import { productBySlug, relatedProducts } from "../../../../lib/catalog";
 import { indexable, localizedName, productStructuredData, safeJsonLd, siteOrigin, validLocale } from "../../../../lib/catalog-seo";
 import { coverSrc } from "../../../../lib/product-media";
 import { catalogCopy } from "../../../../lib/catalog-copy";
@@ -30,7 +29,7 @@ export default async function ProductPage({params}:Props) {
   const name=localizedName(product,locale), category=localizedName(product.category,locale), origin=siteOrigin();
   const description=(locale === "en" ? product.descriptionEn || product.descriptionBg : product.descriptionBg) || "";
   let related: typeof product[]=[];
-  try { related=await prisma.product.findMany({where:{status:"ACTIVE",categoryId:product.categoryId,id:{not:product.id}},select:publicProduct,orderBy:{nameBg:"asc"},take:4}); } catch { /* Main product remains usable if recommendations are temporarily unavailable. */ }
+  try { related=await relatedProducts(product); } catch { /* Main product remains usable if recommendations are temporarily unavailable. */ }
   const breadcrumbs={"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:t.home,item:`${origin}/?lang=${locale}`},{"@type":"ListItem",position:2,name:t.catalog,item:`${origin}/${locale}/products`},{"@type":"ListItem",position:3,name,item:`${origin}/${locale}/products/${slug}`}]};
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(productStructuredData(product,locale,origin))}}/>
@@ -46,6 +45,6 @@ export default async function ProductPage({params}:Props) {
     </section>
     {description && <section style={{marginTop:40}}><h2>{t.description}</h2><p className="description">{description}</p></section>}
     {sourceRange(product) && <section className="source-gallery"><h2>{locale === "bg" ? "Примери за изпълнени опаковки" : "Examples of completed packaging"}</h2><p className="muted">{locale === "bg" ? "Снимките показват изпълнения. Размерът, дизайнът, количеството и цената се уточняват с оферта." : "Photos show completed work. Dimensions, design, quantity and price are agreed in a quote."}</p><div className="gallery-grid">{sourceRange(product)!.images.map((img,i)=><a key={img.src} href={img.src} target="_blank" rel="noopener noreferrer" aria-label={`${name} — ${i+1}`}><img src={img.src} alt={`${name} — ${locale === "bg" ? "пример" : "example"} ${i+1}`} loading="lazy" decoding="async" width={800} height={600}/></a>)}</div></section>}
-    {related.length > 0 && <section className="related"><h2>{t.related}</h2><div className="results">{related.map(p=><article key={p.id}><h2><a href={`/${locale}/products/${p.slug}`}>{localizedName(p,locale)}</a></h2><p>{p.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE",{style:"currency",currency:p.currency}).format(p.priceCents/100) : t.quote}</p><a className="button secondary" href={`/${locale}/products/${p.slug}`}>{t.details}</a></article>)}</div></section>}
+    {related.length > 0 && <section className="related"><h2>{t.related}</h2><div className="results">{related.map(p=><article key={p.id}>{(p.coverImageKey || sourceRange(p)) && <a href={`/${locale}/products/${p.slug}`}><img className="catalog-cover" src={coverSrc(p) || sourceRange(p)!.images[0].src} alt={localizedName(p,locale)} loading="lazy" decoding="async"/></a>}<h2><a href={`/${locale}/products/${p.slug}`}>{localizedName(p,locale)}</a></h2><p>{p.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE",{style:"currency",currency:p.currency}).format(p.priceCents/100) : t.quote}</p><a className="button secondary" href={`/${locale}/products/${p.slug}`}>{t.details}</a></article>)}</div></section>}
   </>;
 }

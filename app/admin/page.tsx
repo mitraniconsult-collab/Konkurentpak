@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import { ProductRelations } from "./product-relations";
 import { ProductCover } from "./product-cover";
 
 type Category = { id: string; nameBg: string; slug: string };
@@ -204,6 +205,7 @@ export default function AdminPage() {
           <label>Описание на български<textarea rows={5} value={form.descriptionBg??""} onChange={e=>update({descriptionBg:e.target.value})}/></label>
           <label>Описание на английски<textarea rows={5} value={form.descriptionEn??""} onChange={e=>update({descriptionEn:e.target.value})}/></label>
         </div><button disabled={busy}>{busy?"Записване…":"Запази продукта"}</button></form>
+        {form.id && <ProductRelations key={`related-${form.id}`} id={form.id} token={token}/>}
         {form.id ? <ProductCover key={form.id} id={form.id} hasCover={Boolean(form.coverImageKey)} token={token}/> : <p className="muted">Запазете продукта, за да добавите основна снимка.</p>}
       </section>}
     </>}

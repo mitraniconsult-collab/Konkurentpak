@@ -16,6 +16,10 @@ export default function AdminPage() {
   const [token, setToken] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
   const [q, setQ] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -48,6 +52,22 @@ export default function AdminPage() {
     const { error } = await client.auth.signInWithPassword({ email, password });
     if (error) setMessage("Неуспешен вход. Проверете данните и правата за достъп.");
     setBusy(false); setPassword("");
+  }
+
+  async function setAccountPassword(event: React.FormEvent) {
+    event.preventDefault();
+    if (!client || !token) return;
+    if (newPassword.length < 12 || newPassword !== confirmPassword) {
+      setPasswordMessage("Използвайте поне 12 символа и повторете същата парола.");
+      return;
+    }
+    setPasswordBusy(true); setPasswordMessage("");
+    try {
+      const { error } = await client.auth.updateUser({ password: newPassword });
+      setPasswordMessage(error ? "Паролата не е запазена. Влезте отново чрез актуалната покана и опитайте пак." : "Паролата е запазена. Можете да влизате с имейла и новата парола.");
+      if (!error) { setNewPassword(""); setConfirmPassword(""); }
+    } catch { setPasswordMessage("Няма потвърждение за промяната. Проверете връзката си."); }
+    finally { setPasswordBusy(false); }
   }
 
   async function save(event: React.FormEvent) {
@@ -91,6 +111,15 @@ export default function AdminPage() {
       <label>Парола<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
       <button disabled={busy}>Вход</button></form></section>
     : <>
+      <section className="panel"><details><summary style={{cursor:"pointer",fontWeight:600}}>Задайте парола след покана или сменете текущата</summary>
+        <p className="muted">След първото влизане чрез покана задайте собствена парола за следващите влизания.</p>
+        <form onSubmit={setAccountPassword} style={{maxWidth:440}}>
+          <label>Нова парола<input type="password" autoComplete="new-password" required minLength={12} value={newPassword} onChange={e=>setNewPassword(e.target.value)}/></label>
+          <label>Повторете новата парола<input type="password" autoComplete="new-password" required minLength={12} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label>
+          <button disabled={passwordBusy}>{passwordBusy?"Запазване…":"Запази паролата"}</button>
+          {passwordMessage && <p role="status">{passwordMessage}</p>}
+        </form>
+      </details></section>
       <section className="panel"><div className="toolbar"><h2>Продукти</h2><div className="toolbar"><input aria-label="Търсене" placeholder="Търси по име или SKU" value={q} onChange={e=>setQ(e.target.value)}/><button onClick={()=>setForm({...empty,categoryId:categories[0]?.id??""})}>+ Нов продукт</button><button className="secondary" onClick={()=>void client.auth.signOut()}>Изход</button></div></div>
         <div className="table-wrap"><table><thead><tr><th>SKU</th><th>Продукт</th><th>Цена</th><th>Наличност</th><th>Статус</th><th></th></tr></thead><tbody>{products.map(p=><tr key={p.id}><td>{p.sku}</td><td>{p.nameBg}</td><td>{(p.priceCents/100).toFixed(2)} €</td><td>{p.stock}</td><td><span className="status">{p.status}</span></td><td><button className="secondary" onClick={()=>setForm({...p})}>Редакция</button></td></tr>)}</tbody></table></div>
         <p className="muted">Показват се до 100 последно редактирани продукта. Новите продукти по подразбиране са чернови.</p>

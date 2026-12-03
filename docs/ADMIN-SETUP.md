@@ -25,3 +25,12 @@ The admin UI is available at `/admin`, but intentionally cannot operate before t
 - Do not grant broad `anon`/`authenticated` access to Prisma-managed product tables via Supabase Data API. If they reside in an exposed schema, enable RLS and revoke direct access unless intentionally designed otherwise.
 - The server checks every admin API request; hiding the UI is not the authorization boundary.
 - Do not activate public checkout based on these admin changes; order processing, payment verification and fulfillment are separate phases.
+
+
+## First invitation
+
+- Configure Auth Site URL to the exact deployed `/admin` URL before sending an invitation.
+- Invited users open the Supabase invitation and reach the admin page with their own session.
+- The signed-in page has “Задайте парола след покана или сменете текущата”, where the user sets and confirms a password of at least 12 characters. Passwords are sent only to Supabase Auth.
+- Assign admin/editor in server-managed app metadata; a mere invitation does not grant product API privileges.
+- Supabase's default email delivery may restrict recipient addresses; verify delivery before treating onboarding as complete.

@@ -2,7 +2,7 @@
 
 ## Available in the preview branch
 
-- `/bg/products` and `/en/products`: server-rendered, database-backed product lists with search, category, price, stock, sorting and pagination.
+- `/bg/products` and `/en/products`: server-rendered, database-backed product lists with search, category, material/flute/colour/exact-dimension, price and stock filters, sorting and pagination.
 - `/bg/products/:slug` and `/en/products/:slug`: ACTIVE products only, localized metadata, language links, breadcrumbs, safe JSON-LD and related products.
 - `/products` and `/products/:slug` redirect to the Bulgarian equivalents.
 - Product enquiry links open the existing quote form on the homepage with the selected ACTIVE product's SKU/name. Enquiries require the customer's dimensions and quantity.
@@ -16,7 +16,7 @@ The existing company website confirms four categories: slotted, die-cut, laminat
 
 The owner approved https://konkurentpack.com/ as the catalogue source on 3 December 2026. Four made-to-order ranges with 59 locally stored photos are now active, with BG/EN descriptions. See `source-catalogue-import.md` for source provenance and limits. Source prices, dimensions and stock were not supplied; no sample prices or quantities are shown. Product covers can be uploaded by authorized staff.
 
-The schema supports BG/EN names/descriptions, SKU, price, stock, category and up to four manually selected related products. Structured material/dimension attributes, quantity pricing and an approved tax policy remain pending. A price of zero is displayed as price on request and does not create an Offer in structured data.
+The schema supports BG/EN names/descriptions, SKU, price, stock, category and up to four manually selected related products. Material, flute, colour and optional dimensions are editable and filterable. Unknown specifications remain empty; quantity pricing and an approved tax policy remain pending. A price of zero is displayed as price on request and does not create an Offer in structured data.
 
 ## Related products
 

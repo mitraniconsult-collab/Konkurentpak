@@ -8,4 +8,4 @@
 6. Seed categories/products only from customer-approved catalogue. All new products default to DRAFT.
 7. Test quote creation, validation, error handling and access controls before enabling public submissions.
 
-Security TODO: authenticated admin; API rate limiting; CSRF/spam controls; transactional emails; audit logs; backups; consent records. This is a development scaffold, not a live ordering system.
+Staff authorization, durable form limits, origin checks, audit events and consent receipts are implemented. Transactional emails, backup/restore acceptance and the complete authenticated security review remain pending. See CMS-ATTRIBUTES-PRIVACY.md for current controls and verification limits. Live ordering is not enabled.

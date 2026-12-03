@@ -1,0 +1,76 @@
+[
+  {
+    "requested": "TLSv1_2",
+    "negotiated": "TLSv1.2",
+    "status": 200,
+    "certificate_issuer": [
+      [
+        [
+          "countryName",
+          "US"
+        ]
+      ],
+      [
+        [
+          "stateOrProvinceName",
+          "California"
+        ]
+      ],
+      [
+        [
+          "localityName",
+          "San Francisco"
+        ]
+      ],
+      [
+        [
+          "organizationName",
+          "OpenAI, LLC"
+        ]
+      ],
+      [
+        [
+          "commonName",
+          "openai.com"
+        ]
+      ]
+    ]
+  },
+  {
+    "requested": "TLSv1_3",
+    "negotiated": "TLSv1.3",
+    "status": 200,
+    "certificate_issuer": [
+      [
+        [
+          "countryName",
+          "US"
+        ]
+      ],
+      [
+        [
+          "stateOrProvinceName",
+          "California"
+        ]
+      ],
+      [
+        [
+          "localityName",
+          "San Francisco"
+        ]
+      ],
+      [
+        [
+          "organizationName",
+          "OpenAI, LLC"
+        ]
+      ],
+      [
+        [
+          "commonName",
+          "openai.com"
+        ]
+      ]
+    ]
+  }
+]

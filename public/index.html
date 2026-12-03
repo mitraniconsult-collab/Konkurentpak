@@ -8,14 +8,8 @@
 <link rel="icon" href="img/favicon-32.png" sizes="32x32">
 <link rel="icon" href="img/favicon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Archivo per brief; Onest only fills Cyrillic glyphs Archivo lacks (agreed fallback) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Onest:wght@400;500;600;700;800;900&display=swap">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>
-  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Archivo', 'Onest', 'sans-serif'] } } } };
-</script>
+<link rel="stylesheet" href="/styles/utilities.css">
 <style>
   /* Brand colours from konkurentpack.com: accent #245253, body text #323232 */
   :root {
@@ -34,7 +28,7 @@
   }
   [hidden] { display: none !important; } /* Tailwind's .grid/.flex would otherwise override the hidden attribute */
   html, body { font-family: var(--font); font-weight: 400; background: var(--bg); color: var(--text); }
-  body { font-size: 16px; line-height: 1.55; overflow-x: hidden; }
+  body { font-size: 16px; line-height: 1.55; }
   body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--bg); }
   .gutter { padding-left: var(--gut); padding-right: var(--gut-r); }
   ::selection { background: var(--ink); color: #fff; }
@@ -60,6 +54,7 @@
   .nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: rgba(242, 245, 244, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   .nav a, .nav button, .nav summary { font-weight: 600; font-size: 13.5px; }
   .nav__bar { height: 84px; display: flex; align-items: center; gap: 16px; }
+  .nav__logo { min-width: 0; }
   .nav__logo img { height: 44px; width: auto; max-width: none; }
   .nav__tag { display: block; margin-top: 3px; font-size: 10px; color: var(--mid); }
   .sbox { position: relative; display: flex; }
@@ -73,7 +68,7 @@
   .nav__search input:focus { outline: none; }
   .nav__search.open .x { background: var(--ink); color: #fff; border-color: var(--ink); }
   @keyframes fade { from { opacity: 0; transform: translateY(-6px); } }
-  .nav__util { display: flex; align-items: center; gap: 12px; flex: none; }
+  .nav__util { margin-left: auto; display: flex; align-items: center; gap: 12px; flex: none; }
   .nav__phone { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--card); white-space: nowrap; }
   .nav .nav__burger { display: none; font-size: 20px; }
   .nav__cats { display: flex; align-items: center; gap: 28px; margin: 0 auto; }
@@ -186,7 +181,7 @@
   .opt { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--line); background: var(--card); border-radius: 2px; cursor: pointer; }
   .opt:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .opt input { margin-top: 3px; accent-color: var(--ink); }
-  .field { display: grid; gap: 6px; }
+  .field { display: grid; gap: 6px; min-width: 0; }
   .note { font-size: 13px; color: var(--mid); }
 
   /* materials */
@@ -214,12 +209,84 @@
   input[type=email].line { background: transparent; border: 0; border-bottom: 1px solid var(--ink); padding: 12px 0; font: inherit; width: 100%; }
   footer a:hover { text-decoration: underline; }
 
+  /* Layout constraints apply independently of the utility stylesheet. */
+  html { scroll-padding-top: 100px; scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
+  main, section, article, form, fieldset, footer, .shop > *, .grid > * { min-width: 0; }
+  input, textarea, select { min-width: 0; }
+  .h-sec, .h-dlg, .card__open, footer p, footer a { overflow-wrap: anywhere; }
+  .dlg { max-inline-size: calc(100% - 24px); overscroll-behavior: contain; }
+  .drawer { max-inline-size: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .dlg__head > :first-child { min-width: 0; }
+  .funding-logos { flex-wrap: wrap; width: fit-content; max-width: 100%; }
+  .funding-logos img { max-width: 100%; object-fit: contain; }
+  footer > .grid > div:first-child img { max-width: 100%; object-fit: contain; }
+  .flutes td:first-child { padding-right: 16px; }
+  .flutes td:last-child { white-space: nowrap; }
+  .btn, .x, .lang button { min-height: 44px; }
+  .x { min-width: 44px; }
+  @media (max-width: 900px) {
+    .nav__cats { gap: 16px; }
+    .card__add { transform: none; min-height: 44px; padding: 11px 8px; }
+    .card .ph { aspect-ratio: 1; }
+    .sel, .inp, .sbox input, input[type=email].line, .qty input { font-size: 16px; }
+    .filters { scroll-margin-top: 100px; }
+    .filters fieldset { min-width: 0; }
+  }
+  @media (max-width: 640px) {
+    .nav__bar { height: 72px; gap: 8px; }
+    .nav .nav__logo { flex: 0 1 auto; width: clamp(132px, 42vw, 174px); }
+    .nav__logo img { width: 100%; height: auto; max-width: 100%; }
+    .nav__tag { font-size: 9px; letter-spacing: .07em; }
+    .nav__util { gap: 0; }
+    .cartbtn { height: 44px; padding: 0 10px; gap: 6px; }
+    .bag__n { min-width: 20px; padding: 0 5px; }
+    .hero { min-height: 340px; }
+    .hero__word { font-size: clamp(28px, 10.1vw, 60px); margin-bottom: 170px; }
+    .hero__box { bottom: 76px; }
+    .hero__cta { display: inline-flex; top: auto; bottom: 16px; left: var(--gut); right: var(--gut-r); }
+    .h-sec { font-size: clamp(30px, 8vw, 46px); line-height: 1; }
+    .h-dlg { font-size: clamp(24px, 6vw, 32px); line-height: 1.08; }
+    .dlg__head { padding: 12px 16px; gap: 12px; }
+    .dlg > .p-6, .dlg form.p-6, .drawer .px-6, .drawer > .p-6 { padding-left: 16px; padding-right: 16px; }
+    .drawer .dlg__head { flex: none; }
+    #menuDlg > div:last-child { padding: 16px; }
+    .cookie { max-height: calc(100dvh - 32px); overflow-y: auto; padding: 16px; }
+    .cookie .btn { flex: 1 1 150px; }
+    #shop { padding-top: 40px; padding-bottom: 48px; }
+    #shop > div.flex { gap: 20px; margin-bottom: 28px; }
+    #shop > div.flex > div { width: 100%; justify-content: space-between; gap: 12px; }
+    #shop select { max-width: 180px; }
+    .grid-products { gap: 24px 12px; }
+    .card__open { font-size: 15px; line-height: 1.4; }
+    .season__img { min-height: 240px; }
+    #season > div:first-child, #fabric, #workshop, #signup { padding-top: 48px; padding-bottom: 48px; }
+    .flutes td, .flutes th { font-size: 13px; }
+    .cart-item { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
+    .cart-item__quantity { gap: 8px; }
+    #coForm { gap: 28px; }
+    #coForm aside { padding: 16px; }
+    #pSpecs { column-gap: 16px; }
+    #pRelated { gap: 12px; }
+    #contacts { padding-top: 48px; }
+  }
+  @media (max-width: 359px) {
+    .grid-products { grid-template-columns: minmax(0, 1fr); }
+    .grid-products .card .ph { aspect-ratio: 4 / 3; }
+    .quote-dimensions { grid-template-columns: minmax(0, 1fr); }
+    #shop > div.flex > div { align-items: stretch; }
+    #shop > div.flex > div > label { flex-wrap: wrap; }
+    #shop select { max-width: 100%; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transform: none !important; animation: none !important; transition: none !important; }
     .rv.wait { opacity: 1; }
     .count { --n: var(--to); }
   }
 </style>
+<style>#fWave,#fColor,#fLen,#fStock,#fPriced{display:none!important}fieldset:has(#fLen),fieldset:has(#fStock){display:none!important}#cartBtn{display:none!important}</style>
+<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/consent.css"><link rel="stylesheet" href="/engagement.css">
 </head>
 <body>
 
@@ -231,12 +298,12 @@
 
 <header class="nav" id="nav">
   <div class="gutter nav__bar">
-    <button class="x nav__burger" type="button" id="menuBtn" data-i18n-aria="menu">☰</button>
+    <button class="x nav__burger" type="button" id="menuBtn" aria-expanded="false" aria-controls="menuDlg" data-i18n-aria="menu">☰</button>
     <a href="#hero" class="nav__logo shrink-0"><img src="img/logo.png" alt="Конкурент Пак" width="2560" height="559"><span class="t-label nav__tag" data-i18n="navTag"></span></a>
       <nav class="nav__cats" aria-label="Main">
     <details class="nav__dd" id="prodDd">
       <summary data-i18n="navShop"></summary>
-      <div class="nav__menu"><a href="#grid" class="cat" data-cat="slotted" data-i18n="cat_slotted"></a><a href="#grid" class="cat" data-cat="diecut" data-i18n="cat_diecut"></a><a href="#grid" class="cat" data-cat="laminated" data-i18n="cat_laminated"></a><a href="#grid" class="cat" data-cat="custom" data-i18n="cat_custom"></a><a href="#shop" class="all" data-i18n="navAll"></a></div>
+      <div class="nav__menu"><a href="#grid" class="cat" data-cat="slotted" data-i18n="cat_slotted"></a><a href="#grid" class="cat" data-cat="diecut" data-i18n="cat_diecut"></a><a href="#grid" class="cat" data-cat="laminated" data-i18n="cat_laminated"></a><a href="#grid" class="cat" data-cat="custom" data-i18n="cat_custom"></a><a href="/bg/products" data-catalogue-link class="all" data-i18n="navAll"></a></div>
     </details>
     <a href="#season" data-i18n="navCustom"></a><a href="#fabric" data-i18n="navMaterials"></a><a href="#workshop" data-i18n="navAbout"></a><a href="#contacts" data-i18n="navContacts"></a>
   </nav>
@@ -267,7 +334,7 @@
   <div class="px-6 py-5 grid gap-6">
     <form class="sbox" role="search" id="searchForm2"><label class="sr-only" for="q2" data-i18n="search"></label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q2" type="search" data-i18n-ph="searchPh" autocomplete="off"><button type="submit" data-i18n="searchBtn"></button></form>
     <nav class="menu__links" aria-label="Menu">
-      <details open><summary data-i18n="navShop"></summary><div class="sub"><a href="#grid" class="cat" data-cat="slotted" data-i18n="cat_slotted"></a><a href="#grid" class="cat" data-cat="diecut" data-i18n="cat_diecut"></a><a href="#grid" class="cat" data-cat="laminated" data-i18n="cat_laminated"></a><a href="#grid" class="cat" data-cat="custom" data-i18n="cat_custom"></a><a href="#shop" data-i18n="navAll"></a></div></details>
+      <details open><summary data-i18n="navShop"></summary><div class="sub"><a href="#grid" class="cat" data-cat="slotted" data-i18n="cat_slotted"></a><a href="#grid" class="cat" data-cat="diecut" data-i18n="cat_diecut"></a><a href="#grid" class="cat" data-cat="laminated" data-i18n="cat_laminated"></a><a href="#grid" class="cat" data-cat="custom" data-i18n="cat_custom"></a><a href="/bg/products" data-catalogue-link data-i18n="navAll"></a></div></details>
       <a href="#season" data-i18n="navCustom"></a><a href="#fabric" data-i18n="navMaterials"></a><a href="#workshop" data-i18n="navAbout"></a><a href="#contacts" data-i18n="navContacts"></a>
     </nav>
     <div class="flex items-center justify-between gap-4">
@@ -284,7 +351,7 @@
       <h1 class="hero__word load" style="animation-delay:0ms"><span class="sr-only" data-i18n="h1sr"></span><span aria-hidden="true">Конкурентпак</span></h1>
     </div>
     <div class="hero__box" id="heroBox"><div class="load" style="animation-delay:140ms" id="heroArt" aria-hidden="true"></div></div>
-    <a class="hero__cta btn load" style="animation-delay:280ms" href="#shop"><span data-i18n="heroCta"></span> <span aria-hidden="true">→</span></a>
+    <a class="hero__cta btn load" style="animation-delay:280ms" href="/bg/products" data-catalogue-link><span data-i18n="heroCta"></span> <span aria-hidden="true">→</span></a>
   </section>
 
   <!-- catalogue -->
@@ -296,7 +363,7 @@
         <button class="btn btn--ghost filters__toggle" type="button" id="filtersToggle" aria-controls="filters" aria-expanded="false" data-i18n="filters"></button>
         <label class="flex items-center gap-3"><span class="t-label" data-i18n="sort"></span>
           <select class="sel" id="sort" style="width:auto">
-            <option value="pop" data-i18n="sortPop"></option><option value="asc" data-i18n="sortAsc"></option><option value="desc" data-i18n="sortDesc"></option><option value="name" data-i18n="sortName"></option>
+            <option value="pop" data-i18n="sortPop"></option><option value="name" data-i18n="sortName"></option>
           </select>
         </label>
       </div>
@@ -327,7 +394,7 @@
         <p class="t-label pb-5" id="count" style="color:var(--mid)" aria-live="polite"></p>
         <div class="grid-products" id="grid"></div>
         <div class="empty" id="empty" hidden><p class="t-name" data-i18n="noResults"></p></div>
-        <p class="note pt-10"><span class="t-label tag--sample" data-i18n="sample"></span>&nbsp; <span data-i18n="sampleNote"></span></p>
+
       </div>
     </div>
   </section>
@@ -394,17 +461,17 @@
 </main>
 
 <footer id="contacts" class="gutter pt-16 pb-10" style="background:var(--ink);color:#fff">
-  <div class="grid gap-10 md:grid-cols-4">
+  <div class="grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
     <div><img src="img/logo-white.png" alt="Конкурент Пак" width="3131" height="684" style="height:40px;width:auto"></div>
     <div><p class="t-label" style="opacity:.6" data-i18n="fAddress"></p><p class="pt-2" style="font-size:15px">Конкурент Пак ЕООД<br><span data-i18n="addr"></span></p></div>
     <div><p class="t-label" style="opacity:.6" data-i18n="navContacts"></p><p class="pt-2 num" style="font-size:15px">02 925 1335, 02 925 1331<br>GSM: 0886 437 674<br><a href="mailto:office@konkurentpack.com">office@konkurentpack.com</a></p></div>
     <div><p class="t-label" style="opacity:.6" data-i18n="fHours"></p><p class="pt-2" style="font-size:15px" data-i18n="hours"></p></div>
   </div>
   <p class="pt-10 flex flex-wrap gap-x-6 gap-y-2" style="font-size:14px">
-    <a href="#" data-i18n="terms"></a><a href="#" data-i18n="privacy"></a><a href="#" data-i18n="cookiesLink" id="cookieLink"></a><a href="#" data-i18n="delivery"></a>
+    <a href="/bg/pages/terms" data-page-link="terms" data-i18n="terms"></a><a href="/bg/pages/privacy" data-page-link="privacy" data-i18n="privacy"></a><a href="#" data-i18n="cookiesLink" id="cookieLink"></a><a href="/bg/pages/delivery" data-page-link="delivery" data-i18n="delivery"></a>
   </p>
   <div class="mt-10 pt-8 grid gap-6 md:grid-cols-[auto_1fr] items-center" style="border-top:1px solid rgba(255,255,255,.18)">
-    <div class="flex gap-4 items-center p-3 rounded-sm" style="background:#fff"><img src="img/eu-financing.png" alt="Финансирано от Европейския съюз" style="height:35px;width:auto"><img src="img/eu-programme.png" alt="Програма Конкурентоспособност и иновации в предприятията" style="height:35px;width:auto"></div>
+    <div class="funding-logos flex gap-4 items-center p-3 rounded-sm" style="background:#fff"><img src="img/eu-financing.png" alt="Финансирано от Европейския съюз" style="height:35px;width:auto"><img src="img/eu-programme.png" alt="Програма Конкурентоспособност и иновации в предприятията" style="height:35px;width:auto"></div>
     <p style="font-size:13px;opacity:.75;max-width:90ch" data-i18n="euText"></p>
   </div>
   <p class="t-label pt-10" style="opacity:.5">© 2026 Конкурент Пак ЕООД</p>
@@ -494,16 +561,18 @@
   <div class="dlg__head"><h2 class="h-dlg" id="qH" data-i18n="quoteTitle"></h2><button class="x" type="button" data-close data-i18n-aria="close">✕</button></div>
   <form id="qForm" class="grid gap-4 p-6">
     <p class="t-body" id="qFor"></p>
-    <div class="grid grid-cols-3 gap-3">
-      <label class="field"><span class="t-label" data-i18n="len"></span><input class="inp" type="number" min="1" max="10000" required placeholder="mm"></label>
-      <label class="field"><span class="t-label" data-i18n="wid"></span><input class="inp" type="number" min="1" max="10000" required placeholder="mm"></label>
-      <label class="field"><span class="t-label" data-i18n="hei"></span><input class="inp" type="number" min="1" max="10000" required placeholder="mm"></label>
+    <label class="field"><span class="t-label" data-i18n="name"></span><input class="inp" name="customerName" required minlength="2" maxlength="120" autocomplete="name"></label>
+    <label hidden aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="quote-dimensions grid grid-cols-3 gap-3">
+      <label class="field"><span class="t-label" data-i18n="len"></span><input class="inp" type="number" name="lengthMm" min="1" max="10000" step="1" required placeholder="mm"></label>
+      <label class="field"><span class="t-label" data-i18n="wid"></span><input class="inp" type="number" name="widthMm" min="1" max="10000" step="1" required placeholder="mm"></label>
+      <label class="field"><span class="t-label" data-i18n="hei"></span><input class="inp" type="number" name="heightMm" min="1" max="10000" step="1" required placeholder="mm"></label>
     </div>
     <div class="grid sm:grid-cols-2 gap-3">
-      <label class="field"><span class="t-label" data-i18n="qtyL"></span><input class="inp" type="number" min="1" required></label>
-      <label class="field"><span class="t-label" data-i18n="email"></span><input class="inp" type="email" required autocomplete="email"></label>
+      <label class="field"><span class="t-label" data-i18n="qtyL"></span><input class="inp" type="number" name="quantity" min="1" max="1000000" step="1" required></label>
+      <label class="field"><span class="t-label" data-i18n="email"></span><input class="inp" type="email" name="email" maxlength="254" required autocomplete="email"></label>
     </div>
-    <label class="field"><span class="t-label" data-i18n="notes"></span><textarea class="inp" rows="3"></textarea></label>
+    <label class="field"><span class="t-label" data-i18n="notes"></span><textarea class="inp" name="notes" maxlength="2000" rows="3"></textarea></label>
     <button class="btn" type="submit" data-i18n="send"></button>
     <p class="note" id="qDone" role="status" hidden></p>
   </form>
@@ -526,29 +595,13 @@
 </div>
 
 <script>
-/* ============================================================
-   SAMPLE CATALOGUE — replace with Konkurent Pak's real price list.
-   price: [[minQty, € per piece excl. VAT], ...]; null = quote only.
-   stock: pieces in stock; null = made to order.
-   ============================================================ */
-const PRODUCTS = [
-  { id: 'rsc-200', cat: 'slotted', wave: 'B', color: 'brown', dims: [200, 150, 100], stock: 2400, pop: 9, art: 'box', name: { bg: 'Кашон FEFCO 0201', en: 'Shipping box FEFCO 0201' }, desc: { bg: 'Стандартен слотерен кашон с четири капака. Трислоен картон, B-вълна.', en: 'Standard four-flap slotted box. Single wall board, B flute.' }, price: [[1, .42], [100, .34], [500, .27]] },
-  { id: 'rsc-300', cat: 'slotted', wave: 'B', color: 'brown', dims: [300, 200, 200], stock: 1800, pop: 10, art: 'box', name: { bg: 'Кашон FEFCO 0201', en: 'Shipping box FEFCO 0201' }, desc: { bg: 'Универсален размер за е-търговия и склад. Трислоен картон, B-вълна.', en: 'All-round size for e-commerce and storage. Single wall, B flute.' }, price: [[1, .68], [100, .55], [500, .44]] },
-  { id: 'rsc-400', cat: 'slotted', wave: 'C', color: 'brown', dims: [400, 300, 300], stock: 950, pop: 8, art: 'box', name: { bg: 'Кашон FEFCO 0201', en: 'Shipping box FEFCO 0201' }, desc: { bg: 'Транспортен кашон от С-вълна за по-голяма устойчивост на натиск.', en: 'Shipping box in C flute for higher crush resistance.' }, price: [[1, 1.15], [100, .94], [500, .78]] },
-  { id: 'rsc-600', cat: 'slotted', wave: 'BC', color: 'brown', dims: [600, 400, 400], stock: 0, pop: 6, art: 'box', name: { bg: 'Кашон петслоен FEFCO 0201', en: 'Double wall box FEFCO 0201' }, desc: { bg: 'Петслоен картон, ВС-вълна. За тежки товари и палетизиране.', en: 'Double wall board, BC flute. For heavy loads and palletising.' }, price: [[1, 2.4], [100, 1.95], [500, 1.62]] },
-  { id: 'mailer', cat: 'diecut', wave: 'E', color: 'white', dims: [250, 180, 80], stock: 1200, pop: 9, art: 'img/CRW_1230.jpg', name: { bg: 'Щанцова кутия за поща', en: 'Die-cut mailer box' }, desc: { bg: 'Бяла щанцова кутия със заключващ се капак. Е-вълна, подходяща за печат.', en: 'White die-cut box with a locking lid. E flute, print ready.' }, price: [[1, .58], [100, .47], [500, .38]] },
-  { id: 'window', cat: 'diecut', wave: 'E', color: 'white', dims: [300, 150, 80], stock: 640, pop: 7, art: 'img/CRW_1233.jpg', name: { bg: 'Щанцова кутия с прозорец', en: 'Die-cut box with window' }, desc: { bg: 'Бяла кутия с изрязан прозорец, през който се вижда продуктът.', en: 'White box with a cut-out window that shows the product.' }, price: [[1, .72], [100, .58], [500, .47]] },
-  { id: 'tray', cat: 'custom', wave: 'B', color: 'brown', dims: [400, 300, 60], stock: 1500, pop: 5, art: 'img/CRW_1301.jpg', name: { bg: 'Табла от велпапе', en: 'Corrugated tray' }, desc: { bg: 'Отворена табла за плодове, зеленчуци и вътрешна логистика.', en: 'Open tray for produce and internal logistics.' }, price: [[1, .52], [100, .42], [500, .34]] },
-  { id: 'printed', cat: 'slotted', wave: 'B', color: 'print', dims: null, stock: null, pop: 7, art: 'img/CRW_1195.jpg', name: { bg: 'Кашон с пълноцветен печат', en: 'Full colour printed box' }, desc: { bg: 'Слотерен кашон с вашия дизайн. Размер и тираж по заявка.', en: 'Slotted box with your design. Size and run length on request.' }, price: null },
-  { id: 'laminated', cat: 'laminated', wave: 'E', color: 'print', dims: null, stock: null, pop: 6, art: 'img/CRW_1376.jpg', name: { bg: 'Каширана продуктова кутия', en: 'Litho-laminated product box' }, desc: { bg: 'Щанцова опаковка с висококачествен офсетов плакат.', en: 'Die-cut pack with a high quality offset printed liner.' }, price: null },
-  { id: 'counter', cat: 'custom', wave: 'E', color: 'print', dims: null, stock: null, pop: 5, art: 'img/CRW_1398.jpg', name: { bg: 'Дисплей за плот', en: 'Counter display' }, desc: { bg: 'Дисплей с отделения за търговска точка, по ваш дизайн.', en: 'Point-of-sale counter display with compartments, to your design.' }, price: null },
-  { id: 'floor', cat: 'custom', wave: 'BC', color: 'print', dims: null, stock: null, pop: 4, art: 'img/CRW_1422.jpg', name: { bg: 'Подов стелаж', en: 'Floor display stand' }, desc: { bg: 'Многорафтов стелаж от велпапе за търговска точка.', en: 'Multi-shelf corrugated floor stand for retail.' }, price: null },
-];
+/* Source-approved made-to-order product ranges; see data/source-catalogue.json. */
+const PRODUCTS = [{"id": "sloterni-opakovki", "cat": "slotted", "wave": "", "color": "", "dims": null, "stock": null, "pop": 4, "art": "/img/catalogue/slotted-01.webp", "name": {"bg": "Слотерни опаковки", "en": "Slotted packaging"}, "desc": {"bg": "Опаковки от велпапе за транспорт и съхранение. Конструкцията се оформя чрез прорези и сгъвки, а печатът може да включва фирмено лого и текст. Размерите, количеството и изпълнението се уточняват с индивидуално запитване.", "en": "Corrugated packaging for shipping and storage, formed with slots and folds. Printing can include a company logo and text. Dimensions, quantities and production details are agreed through an individual enquiry."}, "price": null}, {"id": "shtantsovi-opakovki", "cat": "diecut", "wave": "", "color": "", "dims": null, "stock": null, "pop": 3, "art": "/img/catalogue/diecut-01.webp", "name": {"bg": "Щанцови опаковки", "en": "Die-cut packaging"}, "desc": {"bg": "Щанцови опаковки с различни форми и конструкции за храни, облекло, обувки и други продукти. Възможен е многоцветен флексопечат върху дву-, три- и петслойно велпапе. Конструкцията и тиражът се избират според продукта.", "en": "Die-cut packaging in a range of shapes and constructions for food, clothing, footwear and other products. Multi-colour flexographic printing is available on two-, three- and five-layer corrugated board. Construction and quantities depend on the product."}, "price": null}, {"id": "kashirani-opakovki", "cat": "laminated", "wave": "", "color": "", "dims": null, "stock": null, "pop": 2, "art": "/img/catalogue/laminated-01.webp", "name": {"bg": "Каширани опаковки", "en": "Laminated packaging"}, "desc": {"bg": "Опаковки, които съчетават щанцована конструкция с висококачествен офсетов печат. Подходящи за детайлни изображения и цветни дизайни при представяне на козметика, електроника и други продукти. Изработват се по индивидуален проект.", "en": "Packaging combining a die-cut construction with high-quality offset printing. Suitable for detailed images and colourful designs for cosmetics, electronics and other products. Made to an individual design."}, "price": null}, {"id": "nestandartni-opakovki", "cat": "custom", "wave": "", "color": "", "dims": null, "stock": null, "pop": 1, "art": "/img/catalogue/custom-01.webp", "name": {"bg": "Нестандартни опаковки", "en": "Custom packaging"}, "desc": {"bg": "Опаковки, рекламни дисплеи, стелажи и пана по индивидуално задание. Дизайнът и конструкцията се разработват съобразно продукта и начина на представяне — от идеята до производството. Изпратете запитване за конкретния проект.", "en": "Packaging, promotional displays, stands and panels made to an individual brief. Design and construction are developed around the product and its presentation, from concept to production. Send an enquiry about your project."}, "price": null}];
 const VAT = 0.20; // Bulgarian standard VAT rate
 
 const I18N = {
   bg: {
-    ticker: 'Доставка с Еконт и Спиди ✦ Плащане с карта, банков превод или наложен платеж ✦ По-ниска цена при по-голямо количество ✦ Кутия по ваш размер по запитване',
+    ticker: 'Опаковки по индивидуален проект ✦ Размери и количества по заявка ✦ Разгледайте нашите изпълнения',
     search: 'Търсене', searchPh: 'Кашон, кутия, размер…', navShop: 'Продукти', navAll: 'Всички продукти', navCustom: 'По ваш размер', searchBtn: 'Търси', menu: 'Меню', navMaterials: 'Материали', navAbout: 'За нас', navContacts: 'Контакти', cart: 'Количка',
     h1sr: 'Конкурент Пак — онлайн магазин за опаковки от велпапе', navTag: 'Онлайн магазин', heroCta: 'Към продуктите',
     cat_slotted: 'Слотерни опаковки', cat_diecut: 'Щанцови опаковки', cat_laminated: 'Каширани опаковки', cat_custom: 'Нестандартни опаковки',
@@ -566,7 +619,7 @@ const I18N = {
     demoNote: 'Демо: няма реално плащане и поръчката не се изпраща.', demo: 'Демо', doneTitle: 'Поръчката е приета', doneText: (n, e) => `Номер на поръчката: ${n}. Потвърждение ще бъде изпратено на ${e}.`, continueShopping: 'Продължете пазаруването',
     errFields: 'Моля, попълнете отбелязаните полета.', errTerms: 'Моля, приемете Общите условия.',
     customTag: 'Кутия по ваш размер', customTitle: 'Не намирате нужния размер?', customText: 'Изпратете размерите и количеството и ще ви изготвим оферта за кутия, която да пасне на вашите нужди.', quoteBtn: 'Поискайте оферта',
-    quoteTitle: 'Запитване за оферта', quoteFor: p => `Продукт: ${p}`, quoteGeneric: 'Кутия по ваш размер', len: 'Дължина', wid: 'Ширина', hei: 'Височина', qtyL: 'Количество', send: 'Изпрати запитването', qSent: 'Демо: запитването не се изпраща, но формата работи.',
+    quoteTitle: 'Запитване за оферта', quoteFor: p => `Продукт: ${p}`, quoteGeneric: 'Кутия по ваш размер', len: 'Дължина', wid: 'Ширина', hei: 'Височина', qtyL: 'Количество', send: 'Изпрати запитването', qSent: 'Запитването е получено. Номер:',
     matTitle: 'Видове гофрирани картони', matText: 'Предлагаме гофрирани картони с вълни тип Е, В и С, както и комбинирани Е+С и В+С. Различията се определят от височината и интервала между вълните, което влияе на здравината им.', waveType: 'Тип вълна', waveHeight: 'Височина',
     waveE: '· дисплеи, кутии за пица, козметика', waveB: '· подложки и разделители', waveC: '· транспортни кутии, стъкло, мебели', wave5: '· петслоен', macro: 'Макро', macroCap: 'Трислоен картон: два покривни слоя и един гофриран', macroAria: 'Анимация: профил на гофрирана вълна',
     aboutTitle: 'Кои сме ние', aboutText: 'Надеждният партньор, който ще расте заедно с вас. Избирайки Конкурент Пак, вие стъпвате към иновативни опаковъчни решения, които ще подпомогнат увеличаването на пазарния дял на вашите продукти.', c1: 'продуктови групи', c2: 'типа вълна', c3: 'вида картон: 3- и 5-слоен',
@@ -577,7 +630,7 @@ const I18N = {
     ckTitle: 'Бисквитки', ckText: 'Използваме необходими бисквитки, за да работи магазинът. С ваше съгласие използваме и бисквитки за анализ на посещенията и за онлайн чата.', ckNecessary: 'Необходими (винаги активни)', ckAnalytics: 'Анализ на посещенията', ckChat: 'Онлайн чат', ckAll: 'Приемам всички', ckReject: 'Само необходимите', ckSettings: 'Настройки', ckSave: 'Запази избора',
   },
   en: {
-    ticker: 'Delivery with Econt and Speedy ✦ Pay by card, bank transfer or cash on delivery ✦ Lower unit price for larger quantities ✦ Custom-size boxes on request',
+    ticker: 'Custom packaging design ✦ Dimensions and quantities on request ✦ Explore our completed work',
     search: 'Search', searchPh: 'Box, size…', navShop: 'Products', navAll: 'All products', navCustom: 'Custom size box', searchBtn: 'Search', menu: 'Menu', navMaterials: 'Materials', navAbout: 'About', navContacts: 'Contact', cart: 'Cart',
     h1sr: 'Konkurent Pak — online shop for corrugated packaging', navTag: 'Online shop', heroCta: 'See products',
     cat_slotted: 'Slotted boxes', cat_diecut: 'Die-cut boxes', cat_laminated: 'Litho-laminated packs', cat_custom: 'Custom packaging',
@@ -595,7 +648,7 @@ const I18N = {
     demoNote: 'Demo: no real payment is taken and the order is not sent.', demo: 'Demo', doneTitle: 'Order received', doneText: (n, e) => `Order number: ${n}. A confirmation will be sent to ${e}.`, continueShopping: 'Continue shopping',
     errFields: 'Please complete the highlighted fields.', errTerms: 'Please accept the Terms and Conditions.',
     customTag: 'Custom-size box', customTitle: 'Can’t find your size?', customText: 'Send us the dimensions and quantity and we will prepare a quote for a box that fits your needs.', quoteBtn: 'Request a quote',
-    quoteTitle: 'Request a quote', quoteFor: p => `Product: ${p}`, quoteGeneric: 'Custom-size box', len: 'Length', wid: 'Width', hei: 'Height', qtyL: 'Quantity', send: 'Send request', qSent: 'Demo: the request is not sent, but the form works.',
+    quoteTitle: 'Request a quote', quoteFor: p => `Product: ${p}`, quoteGeneric: 'Custom-size box', len: 'Length', wid: 'Width', hei: 'Height', qtyL: 'Quantity', send: 'Send request', qSent: 'Your enquiry was received. Reference:',
     matTitle: 'Corrugated board types', matText: 'We offer corrugated board in E, B and C flutes, plus the combined E+C and B+C double wall grades. Flute height and pitch decide the board’s strength.', waveType: 'Flute', waveHeight: 'Height',
     waveE: '· displays, pizza boxes, cosmetics', waveB: '· pads and dividers', waveC: '· shipping boxes, glass, furniture', wave5: '· double wall', macro: 'Macro', macroCap: 'Single wall board: two liners and one fluted medium', macroAria: 'Animation: corrugated flute profile',
     aboutTitle: 'Who we are', aboutText: 'A reliable partner that grows with you. Konkurent Pak develops packaging solutions that help your products win market share.', c1: 'product groups', c2: 'flute types', c3: 'board types: single and double wall',
@@ -611,7 +664,9 @@ const I18N = {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-  let lang = store.get('kp_lang', 'bg');
+  const requestedLang = new URLSearchParams(location.search).get('lang');
+  let lang = ['bg','en'].includes(requestedLang) ? requestedLang : store.get('kp_lang', 'bg');
+  if (!['bg','en'].includes(lang)) lang = 'bg';
   const t = (k, ...a) => { const v = I18N[lang][k] ?? I18N.bg[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
   const money = n => new Intl.NumberFormat(lang === 'bg' ? 'bg-BG' : 'en-IE', { style: 'currency', currency: 'EUR' }).format(n);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -654,10 +709,12 @@ const I18N = {
   /* ---------- i18n ---------- */
   function applyLang() {
     document.documentElement.lang = lang;
+    $$('[data-catalogue-link]').forEach(a => a.href = `/${lang}/products`);
     $$('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
     $$('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
     $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
     $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+    $$('[data-page-link]').forEach(a=>a.href=`/${lang}/pages/${a.dataset.pageLink}`);
     $('#ckSettings').textContent = t($('#ckPrefs').hidden ? 'ckSettings' : 'ckSave');
     buildFilters(); render(); renderCart();
     if ($('#pDlg').open) openProduct(cur.id);
@@ -668,8 +725,8 @@ const I18N = {
   /* ---------- filters (state mirrored to the URL so filtered views can be shared) ---------- */
   const params = new URLSearchParams(location.search);
   const state = {
-    q: params.get('q') || '', cat: params.getAll('cat'), wave: params.getAll('wave'), color: params.getAll('color'),
-    len: params.get('len') || '', stock: params.has('stock'), priced: params.has('priced'), sort: params.get('sort') || 'pop',
+    q: params.get('q') || '', cat: params.getAll('cat'), wave: [], color: [],
+    len: '', stock: false, priced: false, sort: params.get('sort') || 'pop',
   };
   const FACETS = { cat: ['#fCat', ['slotted', 'diecut', 'laminated', 'custom'], v => t('cat_' + v)], wave: ['#fWave', ['E', 'B', 'C', 'BC'], v => v], color: ['#fColor', ['brown', 'white', 'print'], v => t('color_' + v)] };
   function buildFilters() {
@@ -703,7 +760,8 @@ const I18N = {
   sq.addEventListener('keydown', e => { if (e.key === 'Escape') { sq.value = ''; readFilters(); openSearch(false); } });
   document.addEventListener('click', e => { if (sf.classList.contains('open') && !e.target.closest('#searchForm') && !sq.value.trim()) openSearch(false); });
   if (state.q) openSearch(true);
-  $('#menuBtn').addEventListener('click', () => $('#menuDlg').showModal());
+  $('#menuBtn').addEventListener('click', () => { $('#menuDlg').showModal(); $('#menuBtn').setAttribute('aria-expanded', 'true'); });
+  $('#menuDlg').addEventListener('close', () => $('#menuBtn').setAttribute('aria-expanded', 'false'));
   $('#menuDlg').addEventListener('click', e => { if (e.target.closest('a')) $('#menuDlg').close(); });
   document.addEventListener('click', e => { if (!e.target.closest('#prodDd')) $('#prodDd').open = false; });
   $('#prodDd').addEventListener('click', e => { if (e.target.closest('a')) $('#prodDd').open = false; });
@@ -731,8 +789,8 @@ const I18N = {
         <div class="card__badges">${p.price ? '' : `<span class="t-label">${esc(t('made'))}</span>`}${p.stock === 0 ? `<span class="t-label">${esc(t('outStock'))}</span>` : ''}</div>
         ${small ? '' : p.price ? `<button class="card__add" type="button" data-add="${p.id}">${esc(t('add'))}</button>` : `<button class="card__add" type="button" data-quote="${p.id}">${esc(t('quote'))}</button>`}
       </div>
-      <h3 class="t-name pt-3"><button class="card__open" type="button" data-open="${p.id}">${esc(pname(p))}</button></h3>
-      <p class="t-label pt-1" style="color:var(--mid)">${esc(t('cat_' + p.cat))} · ${p.wave}</p>
+      <h3 class="t-name pt-3"><a class="card__open" href="/${lang}/products/${p.id}">${esc(pname(p))}</a></h3>
+      <p class="t-label pt-1" style="color:var(--mid)">${esc(t('cat_' + p.cat))}</p>
       <p class="t-name num pt-2" style="color:var(--ink)">${p.price ? `${t('from')} ${money(minPrice(p))} ${t('perPc')}` : esc(t('onRequest'))}</p>
       ${p.price ? `<p class="pt-1"><span class="t-label tag--sample">${esc(t('sample'))}</span></p>` : ''}
     </article>`;
@@ -761,12 +819,12 @@ const I18N = {
     const L = lines(), T = totals(), n = L.reduce((s, l) => s + l.q, 0);
     $('#bagN').textContent = n; $('#cartTotal').textContent = n ? money(T.total) : '';
     $('#cartItems').innerHTML = L.length ? L.map(({ p, q, u }) => `
-      <div class="grid grid-cols-[72px_1fr] gap-4 py-4 border-b" style="border-color:var(--line)">
+      <div class="cart-item grid grid-cols-[72px_1fr] gap-4 py-4 border-b" style="border-color:var(--line)">
         <div class="ph" style="aspect-ratio:1">${art(p)}</div>
         <div class="grid gap-2">
           <p class="t-name">${esc(pname(p))}</p>
           <p class="note num">${money(u)} ${t('perPc')} · ${p.wave}</p>
-          <div class="flex items-center justify-between gap-3">${qtyCtl(p.id, q, true)}<b class="t-name num">${money(u * q)}</b></div>
+          <div class="cart-item__quantity flex flex-wrap items-center justify-between gap-3">${qtyCtl(p.id, q, true)}<b class="t-name num">${money(u * q)}</b></div>
           <button type="button" class="note text-left underline" data-remove="${p.id}">${esc(t('remove'))}</button>
         </div>
       </div>`).join('') : `<p class="t-body pt-6">${esc(t('cartEmpty'))}</p>`;
@@ -779,6 +837,7 @@ const I18N = {
   /* ---------- product page ---------- */
   let cur = null;
   function openProduct(id) {
+    location.href = `/${lang}/products/${encodeURIComponent(id)}`; return;
     const p = byId[id]; cur = p;
     $('#pCrumb').textContent = `${t('navShop')} / ${t('cat_' + p.cat)}`;
     $('#pImg').innerHTML = art(p);
@@ -839,18 +898,52 @@ const I18N = {
   });
 
   /* ---------- quote request ---------- */
+  let quoteProduct = null;
+  let quotePending = false;
   function openQuote(id) {
-    const p = byId[id];
-    $('#qFor').textContent = t('quoteFor', p ? pname(p) : t('quoteGeneric'));
-    $('#qDone').hidden = true; $('#qForm').reset(); $('#qDlg').showModal();
+    // Keep an in-flight request tied to the same form and product.
+    if (quotePending) { $('#qDlg').showModal(); return; }
+    quoteProduct = byId[id] || null;
+    $('#qFor').textContent = t('quoteFor', quoteProduct ? pname(quoteProduct) : t('quoteGeneric'));
+    $('#qDone').hidden = true; $('#qForm').reset();
+    $('#qForm button[type="submit"]').disabled = false;
+    if (quoteProduct?.dims) {
+      ['lengthMm', 'widthMm', 'heightMm'].forEach((name, i) => $('#qForm').elements.namedItem(name).value = quoteProduct.dims[i]);
+    }
+    $('#qDlg').showModal();
   }
-  $('#qForm').addEventListener('submit', e => {
+  $('#qForm').addEventListener('submit', async e => {
     e.preventDefault();
-    // Quote form is a UI preview until database integration and anti-spam checks are complete.
-    $('#qDone').textContent = lang === 'bg'
-      ? 'Формата още не изпраща запитвания. Моля, свържете се с нас по телефон или имейл.'
-      : 'This form does not send enquiries yet. Please contact us by phone or email.';
-    $('#qDone').hidden = false;
+    const form = $('#qForm'), done = $('#qDone'), button = form.querySelector('button[type="submit"]');
+    if (quotePending || !form.reportValidity()) return;
+    quotePending = true; button.disabled = true;
+    form.setAttribute('aria-busy', 'true'); done.hidden = true;
+    const data = new FormData(form);
+    const productNote = quoteProduct ? `Product: ${quoteProduct.id}` : '';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch('/api/quotes', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+        body: JSON.stringify({
+          customerName: data.get('customerName'), email: data.get('email'), website: data.get('website'),
+          lengthMm: Number(data.get('lengthMm')), widthMm: Number(data.get('widthMm')), heightMm: Number(data.get('heightMm')),
+          quantity: Number(data.get('quantity')), notes: [productNote, data.get('notes')].filter(Boolean).join('\n')
+        })
+      });
+      const result = await response.json();
+      if (response.status !== 201 || result.ok !== true || typeof result.reference !== 'string' || !result.reference) throw new Error('not-saved');
+      window.dispatchEvent(new CustomEvent('kp-quote-success'));
+      done.textContent = `${t('qSent')} ${result.reference}`;
+      form.reset(); // Preserve user input on every failure, clear it only after a confirmed save.
+    } catch {
+      done.textContent = lang === 'bg'
+        ? 'Няма потвърждение за получено запитване. Моля, свържете се с нас по телефон или имейл, преди да изпратите отново.'
+        : 'Your enquiry has not been confirmed. Please contact us by phone or email before submitting again.';
+    } finally {
+      clearTimeout(timeout); quotePending = false; form.removeAttribute('aria-busy');
+      button.disabled = false; done.hidden = false;
+    }
   });
 
   /* ---------- one delegated click handler for the whole page ---------- */
@@ -879,20 +972,7 @@ const I18N = {
   /* ---------- newsletter (prototype: no backend yet) ---------- */
   $('#news').addEventListener('submit', e => { e.preventDefault(); const b = $('#newsBtn'); b.textContent = t('subscribed'); b.disabled = true; });
 
-  /* ---------- cookie consent: nothing optional loads before a choice ---------- */
-  const ck = $('#cookie');
-  const saveConsent = (analytics, chat) => { store.set('kp_consent', { analytics, chat, at: new Date().toISOString(), v: 1 }); ck.hidden = true; $('#ckPrefs').hidden = true; };
-  if (!store.get('kp_consent', null)) ck.hidden = false;
-  $('#ckAll').addEventListener('click', () => saveConsent(true, true));
-  $('#ckReject').addEventListener('click', () => saveConsent(false, false));
-  $('#ckSettings').addEventListener('click', () => {
-    if ($('#ckPrefs').hidden) { $('#ckPrefs').hidden = false; $('#ckSettings').textContent = t('ckSave'); }
-    else saveConsent($('#ckAnalytics').checked, $('#ckChat').checked);
-  });
-  $('#cookieLink').addEventListener('click', e => {
-    e.preventDefault(); const c = store.get('kp_consent', {}) || {};
-    $('#ckAnalytics').checked = !!c.analytics; $('#ckChat').checked = !!c.chat; $('#ckPrefs').hidden = false; $('#ckSettings').textContent = t('ckSave'); ck.hidden = false;
-  });
+  fetch('/api/pages/about').then(r=>r.ok?r.json():null).then(data=>{if(!data?.page)return;const page=data.page;const sync=()=>{const title=$('[data-i18n="aboutTitle"]'),body=$('[data-i18n="aboutText"]');if(title)title.textContent=lang==='en'?page.titleEn:page.titleBg;if(body)body.textContent=lang==='en'?page.bodyEn:page.bodyBg;};sync();$$('[data-lang]').forEach(b=>b.addEventListener('click',sync));}).catch(()=>{});
 
   /* ---------- reveal with 70ms stagger ---------- */
   if ('IntersectionObserver' in window && !reduce) {
@@ -941,7 +1021,20 @@ const I18N = {
   addEventListener('resize', onScroll);
 
   applyLang(); onScroll();
+  // Product pages link here with an approved ACTIVE product slug, never an arbitrary HTML fragment.
+  const enquirySlug = new URLSearchParams(location.search).get('quote');
+  if (enquirySlug && /^[a-z0-9][a-z0-9-]{0,119}$/.test(enquirySlug)) {
+    fetch(`/api/products/${encodeURIComponent(enquirySlug)}`).then(async response => {
+      if (!response.ok) return;
+      const { product } = await response.json();
+      if (!product || $('#qDlg').open) return;
+      openQuote('');
+      quoteProduct = { id: product.sku, name: { bg: product.nameBg, en: product.nameEn || product.nameBg } };
+      $('#qFor').textContent = t('quoteFor', pname(quoteProduct));
+    }).catch(() => { /* The general enquiry form remains available from the page. */ });
+  }
 })();
 </script>
+<script src="/consent.js" defer></script><script src="/engagement.js" defer></script>
 </body>
 </html>

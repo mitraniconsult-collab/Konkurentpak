@@ -1,0 +1,86 @@
+{
+  "checks": [
+    {
+      "check": "chat requires receipt",
+      "status": 409
+    },
+    {
+      "check": "legacy consent rejected",
+      "status": 400
+    },
+    {
+      "check": "current receipt recorded",
+      "status": 201
+    },
+    {
+      "check": "conversation created",
+      "status": 201
+    },
+    {
+      "check": "same initial send retried",
+      "status": 201
+    },
+    {
+      "check": "own capability read",
+      "status": 200
+    },
+    {
+      "check": "wrong capability denied",
+      "status": 401
+    },
+    {
+      "check": "missing capability denied",
+      "status": 401
+    },
+    {
+      "check": "opted-in analytics accepted",
+      "status": 204
+    },
+    {
+      "check": "coarse click accepted",
+      "status": 204
+    },
+    {
+      "check": "query string rejected",
+      "status": 400
+    },
+    {
+      "check": "administration path rejected",
+      "status": 400
+    },
+    {
+      "check": "invalid cell rejected",
+      "status": 400
+    },
+    {
+      "check": "anonymous staff access /api/admin/chat",
+      "status": 401
+    },
+    {
+      "check": "anonymous staff access /api/admin/analytics",
+      "status": 401
+    },
+    {
+      "check": "simulated staff reply delivered to own visitor",
+      "status": 200
+    },
+    {
+      "check": "withdrawal recorded",
+      "status": 201
+    },
+    {
+      "check": "withdrawn chat read denied",
+      "status": 401
+    },
+    {
+      "check": "withdrawn chat write denied",
+      "status": 401
+    },
+    {
+      "check": "withdrawn analytics denied",
+      "status": 403
+    }
+  ],
+  "staffReplyMethod": "Synthetic own QA thread only; reply inserted through SQL, not authenticated staff UI.",
+  "realCustomerReplies": 0
+}

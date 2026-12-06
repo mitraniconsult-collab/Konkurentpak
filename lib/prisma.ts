@@ -1,4 +1,6 @@
 import { PrismaClient } from "@prisma/client";
+import { prismaDatabaseUrl } from "./database-url";
 const prismaGlobal = globalThis as unknown as { prisma?: PrismaClient };
-export const prisma = prismaGlobal.prisma ?? new PrismaClient();
-if (process.env.NODE_ENV !== "production") prismaGlobal.prisma = prisma;
+const datasourceUrl = prismaDatabaseUrl(process.env.DATABASE_URL);
+export const prisma = prismaGlobal.prisma ?? new PrismaClient(datasourceUrl ? { datasourceUrl } : undefined);
+prismaGlobal.prisma = prisma;

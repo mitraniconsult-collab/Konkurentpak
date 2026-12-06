@@ -1,18 +1,21 @@
 import { NextResponse } from "next/server";
-import { prisma } from "../../../lib/prisma";
+import { listCatalog } from "../../../lib/catalog";
+import { parseCatalogQuery } from "../../../lib/catalog-query";
+import { databaseDiagnostic, databaseConnectionDiagnostic } from "../../../lib/database-diagnostic";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   if (!process.env.DATABASE_URL) return NextResponse.json({ products: [], configured: false }, { status: 503 });
-  const url = new URL(request.url);
-  const search = (url.searchParams.get("q") ?? "").trim().slice(0, 100);
-  const category = (url.searchParams.get("category") ?? "").trim().slice(0, 100);
+  const query = parseCatalogQuery(new URL(request.url).searchParams);
+  if (!query) return NextResponse.json({ error: "Невалидни филтри." }, { status: 400 });
   try {
-    const products = await prisma.product.findMany({
-      where: { status: "ACTIVE", ...(search ? { nameBg: { contains: search, mode: "insensitive" as const } } : {}), ...(category ? { category: { slug: category } } : {}) },
-      select: { id: true, slug: true, sku: true, nameBg: true, priceCents: true, currency: true, stock: true, category: { select: { slug: true, nameBg: true } } },
-      orderBy: { nameBg: "asc" }, take: 48
-    });
-    return NextResponse.json({ products, configured: true }, { headers: { "Cache-Control": "no-store" } });
-  } catch { return NextResponse.json({ error: "Каталогът временно не е достъпен." }, { status: 503 }); }
+    const result = await listCatalog(query);
+    return NextResponse.json({ ...result, page: query.page, limit: query.limit, configured: true }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    const structure = databaseConnectionDiagnostic(process.env.DATABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_URL);
+    const code = structure === "STRUCTURE_OK" ? databaseDiagnostic(error) : structure;
+    console.error("catalog_database_failure", { code });
+    const headers = process.env.VERCEL_ENV === "preview" ? { "X-Catalog-Diagnostic": code } : undefined;
+    return NextResponse.json({ error: "Каталогът временно не е достъпен." }, { status: 503, headers });
+  }
 }

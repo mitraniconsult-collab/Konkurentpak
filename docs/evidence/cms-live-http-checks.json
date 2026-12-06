@@ -1,0 +1,122 @@
+[
+  {
+    "path": "/api/products?material=corrugated",
+    "status": 200,
+    "total": 4
+  },
+  {
+    "path": "/api/products?material=paper",
+    "status": 200,
+    "total": 0
+  },
+  {
+    "path": "/api/products?lengthMm=200",
+    "status": 200,
+    "total": 0
+  },
+  {
+    "query": "material=steel",
+    "status": 400
+  },
+  {
+    "query": "flute=X",
+    "status": 400
+  },
+  {
+    "query": "widthMm=0",
+    "status": 400
+  },
+  {
+    "query": "heightMm=1.5",
+    "status": 400
+  },
+  {
+    "page": "bg/about",
+    "status": 200
+  },
+  {
+    "page": "bg/contact",
+    "status": 200
+  },
+  {
+    "page": "bg/privacy",
+    "status": 200
+  },
+  {
+    "page": "bg/cookies",
+    "status": 200
+  },
+  {
+    "page": "bg/terms",
+    "status": 200
+  },
+  {
+    "page": "bg/delivery",
+    "status": 200
+  },
+  {
+    "page": "en/about",
+    "status": 200
+  },
+  {
+    "page": "en/contact",
+    "status": 200
+  },
+  {
+    "page": "en/privacy",
+    "status": 200
+  },
+  {
+    "page": "en/cookies",
+    "status": 200
+  },
+  {
+    "page": "en/terms",
+    "status": 200
+  },
+  {
+    "page": "en/delivery",
+    "status": 200
+  },
+  {
+    "path": "/api/admin/pages",
+    "method": "GET",
+    "status": 401
+  },
+  {
+    "path": "/api/admin/pages",
+    "method": "PUT",
+    "status": 401
+  },
+  {
+    "path": "/api/admin/audit",
+    "method": "GET",
+    "status": 401
+  },
+  {
+    "path": "/api/admin/privacy",
+    "method": "POST",
+    "status": 401
+  },
+  {
+    "foreign_origin": 403
+  },
+  {
+    "invalid_consent": 400
+  },
+  {
+    "homepage_csp": "hashes",
+    "external_fonts": false
+  },
+  {
+    "quote_rate_limit": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      429
+    ],
+    "retry_after": "121"
+  }
+]

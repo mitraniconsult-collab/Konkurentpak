@@ -2,8 +2,8 @@ import {NextResponse} from 'next/server';
 import {prisma} from '../../../lib/prisma';
 import {boundedJson} from '../../../lib/request-body';
 import {allowedOrigin,limitRequest} from '../../../lib/security';
-import {chatInput,uuid,engagementConsentVersion} from '../../../lib/engagement-input';
-import {chatExpiry,chatTokenHash,chatToken,visitorConversation,consentAllows,publicMessages,engagementEnvironment} from '../../../lib/engagement';
+import {chatInput} from '../../../lib/engagement-input';
+import {chatExpiry,chatTokenHash,chatToken,visitorConversation,publicMessages,engagementEnvironment} from '../../../lib/engagement';
 export const runtime='nodejs';export const dynamic='force-dynamic';
 const headers={'Cache-Control':'no-store'};
 const reply=(error:string,status:number)=>NextResponse.json({error},{status,headers});
@@ -24,12 +24,11 @@ export async function POST(request:Request){
  if(!rate.allowed)return NextResponse.json({error:'Твърде много съобщения. Опитайте след няколко минути.'},{status:429,headers:{...headers,'Retry-After':String(rate.retryAfter)}});
  await prisma.chatConversation.deleteMany({where:{environment:engagementEnvironment(),expiresAt:{lt:new Date()}}});
  if(!existing){
-  if(!uuid(raw.consentId)||raw.version!==engagementConsentVersion||!await consentAllows(raw.consentId,'chat'))return reply('Първо разрешете чата в настройките и изчакайте потвърждението.',409);
   const token=suppliedToken!,expiresAt=chatExpiry();
-  const conversation=await prisma.chatConversation.create({data:{environment:engagementEnvironment(),tokenHash:chatTokenHash(token),consentId:raw.consentId,locale:raw.locale==='en'?'en':'bg',expiresAt,messages:{create:{...data,author:'VISITOR'}}},select:{id:true,messages:{select:publicMessages}}});
+  const conversation=await prisma.chatConversation.create({data:{environment:engagementEnvironment(),tokenHash:chatTokenHash(token),locale:raw.locale==='en'?'en':'bg',expiresAt,messages:{create:{...data,author:'VISITOR'}}},select:{id:true,messages:{select:publicMessages}}});
   return NextResponse.json({token,messages:conversation.messages,status:'OPEN',expiresAt},{status:201,headers});
  }
- const conversation=await visitorConversation(request);if(!conversation)return reply('Разговорът не е достъпен. Разрешете чата отново или започнете нов разговор.',401);
+ const conversation=await visitorConversation(request);if(!conversation)return reply('Разговорът не е достъпен. Започнете нов разговор.',401);
  const message=await prisma.$transaction(async tx=>{
   const duplicate=await tx.chatMessage.findUnique({where:{conversationId_clientId:{conversationId:conversation.id,clientId:data.clientId}},select:publicMessages});if(duplicate)return duplicate;
   const count=await tx.chatMessage.count({where:{conversationId:conversation.id}});if(count>=200)return null;

@@ -100,7 +100,7 @@ function Thread({ summary, onChange, toast, confirm }: { summary: ChatSummary; o
     <aside className="pane side-meta-pane"><div className="side-meta">
       <h2>За разговора</h2>
       <dl className="kv"><dt>Език</dt><dd>{summary.locale === "en" ? "Английски" : "Български"}</dd><dt>Състояние</dt><dd>{status === "OPEN" ? summary.needsReply ? "Чака отговор" : "Отворен" : "Затворен"}</dd><dt>Съобщения</dt><dd className="num">{messages?.length ?? "…"}</dd><dt>Последно</dt><dd>{ago(summary.updatedAt)}</dd><dt>Изтрива се</dt><dd>30 дни след последното съобщение</dd></dl>
-      <p className="muted small">Посетителят е анонимен и е разрешил чата в настройките за бисквитки. Ако иска оферта, помолете го да попълни формата за запитване, така ще получите размерите и имейла му.</p>
+      <p className="muted small">Посетителят е анонимен. Ако иска оферта, помолете го да попълни формата за запитване, така ще получите размерите и имейла му.</p>
     </div></aside>
   </>;
 }

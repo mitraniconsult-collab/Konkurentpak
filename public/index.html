@@ -204,7 +204,6 @@
   .rv.wait { opacity: 0; transform: translateY(28px); }
 
   /* cookie banner */
-  .cookie { position: fixed; z-index: 70; left: var(--gut); right: var(--gut-r); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); max-width: 560px; padding: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(15, 30, 30, .18); border-radius: 2px; }
 
   input[type=email].line { background: transparent; border: 0; border-bottom: 1px solid var(--ink); padding: 12px 0; font: inherit; width: 100%; }
   footer a:hover { text-decoration: underline; }
@@ -251,8 +250,6 @@
     .dlg > .p-6, .dlg form.p-6, .drawer .px-6, .drawer > .p-6 { padding-left: 16px; padding-right: 16px; }
     .drawer .dlg__head { flex: none; }
     #menuDlg > div:last-child { padding: 16px; }
-    .cookie { max-height: calc(100dvh - 32px); overflow-y: auto; padding: 16px; }
-    .cookie .btn { flex: 1 1 150px; }
     #shop { padding-top: 40px; padding-bottom: 48px; }
     #shop > div.flex { gap: 20px; margin-bottom: 28px; }
     #shop > div.flex > div { width: 100%; justify-content: space-between; gap: 12px; }
@@ -578,21 +575,6 @@
   </form>
 </dialog>
 
-<!-- cookie consent -->
-<div class="cookie" id="cookie" role="dialog" aria-labelledby="ckH" hidden>
-  <h2 class="t-name" id="ckH" style="font-size:16px;color:var(--ink)" data-i18n="ckTitle"></h2>
-  <p class="note pt-2" data-i18n="ckText"></p>
-  <div id="ckPrefs" class="grid gap-2 pt-4" hidden>
-    <label class="chk"><input type="checkbox" checked disabled><span data-i18n="ckNecessary"></span></label>
-    <label class="chk"><input type="checkbox" id="ckAnalytics"><span data-i18n="ckAnalytics"></span></label>
-    <label class="chk"><input type="checkbox" id="ckChat"><span data-i18n="ckChat"></span></label>
-  </div>
-  <div class="flex flex-wrap gap-2 pt-4">
-    <button class="btn" type="button" id="ckAll" data-i18n="ckAll" style="padding:11px 16px"></button>
-    <button class="btn btn--ghost" type="button" id="ckReject" data-i18n="ckReject" style="padding:10px 14px"></button>
-    <button class="btn btn--ghost" type="button" id="ckSettings" style="padding:10px 14px"></button>
-  </div>
-</div>
 
 <script>
 /* Source-approved made-to-order product ranges; see data/source-catalogue.json. */
@@ -627,7 +609,6 @@ const I18N = {
     fAddress: 'Адрес', addr: 'бул. Илиянци 41, гр. София', fHours: 'Работно време', hours: 'Понеделник – петък, 9:00–17:00. Склад за получаване на готова продукция до 16:00.',
     terms: 'Общи условия', privacy: 'Политика за поверителност', cookiesLink: 'Настройки за бисквитки', delivery: 'Доставка и връщане',
     euText: 'Проект BG16RFPR001-1.012-0922-C01 „Дигитализация на предприятията“ по Програма „Конкурентоспособност и иновации в предприятията“ 2021–2027, съфинансиран от Европейския съюз.',
-    ckTitle: 'Бисквитки', ckText: 'Използваме необходими бисквитки, за да работи магазинът. С ваше съгласие използваме и бисквитки за анализ на посещенията и за онлайн чата.', ckNecessary: 'Необходими (винаги активни)', ckAnalytics: 'Анализ на посещенията', ckChat: 'Онлайн чат', ckAll: 'Приемам всички', ckReject: 'Само необходимите', ckSettings: 'Настройки', ckSave: 'Запази избора',
   },
   en: {
     ticker: 'Custom packaging design ✦ Dimensions and quantities on request ✦ Explore our completed work',
@@ -656,7 +637,6 @@ const I18N = {
     fAddress: 'Address', addr: '41 Iliyantsi Blvd, Sofia, Bulgaria', fHours: 'Opening hours', hours: 'Monday – Friday, 9:00–17:00. Warehouse collection until 16:00.',
     terms: 'Terms and Conditions', privacy: 'Privacy Policy', cookiesLink: 'Cookie settings', delivery: 'Delivery and returns',
     euText: 'Project BG16RFPR001-1.012-0922-C01 “Digitalisation of enterprises” under the Programme “Competitiveness and Innovation in Enterprises” 2021–2027, co-funded by the European Union.',
-    ckTitle: 'Cookies', ckText: 'We use necessary cookies to run the shop. With your consent we also use cookies for visitor analytics and the live chat.', ckNecessary: 'Necessary (always on)', ckAnalytics: 'Visitor analytics', ckChat: 'Live chat', ckAll: 'Accept all', ckReject: 'Necessary only', ckSettings: 'Settings', ckSave: 'Save choice',
   },
 };
 
@@ -715,7 +695,6 @@ const I18N = {
     $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
     $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
     $$('[data-page-link]').forEach(a=>a.href=`/${lang}/pages/${a.dataset.pageLink}`);
-    $('#ckSettings').textContent = t($('#ckPrefs').hidden ? 'ckSettings' : 'ckSave');
     buildFilters(); render(); renderCart();
     if ($('#pDlg').open) openProduct(cur.id);
     if ($('#coDlg').open) syncCheckout();

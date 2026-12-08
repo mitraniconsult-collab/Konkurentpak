@@ -452,7 +452,7 @@
 
   <!-- newsletter -->
   <section id="signup" class="gutter py-16 border-t" style="border-color:var(--line)">
-    <form id="news" class="grid gap-6 md:grid-cols-[1fr_1.2fr_auto] md:items-end">
+    <form id="news" method="post" class="grid gap-6 md:grid-cols-[1fr_1.2fr_auto] md:items-end">
       <h2 class="t-name" style="font-size:22px;font-weight:700;line-height:1.2;color:var(--ink)" data-i18n="newsTitle"></h2>
       <label class="block"><span class="t-label" data-i18n="email"></span><input class="line" id="newsEmail" type="email" required placeholder="ime@firma.bg" autocomplete="email"></label>
       <button class="btn" type="submit" id="newsBtn" data-i18n="subscribe"></button>
@@ -506,7 +506,7 @@
 <!-- checkout -->
 <dialog id="coDlg" class="dlg" aria-labelledby="coH" style="width:min(1000px, calc(100vw - 24px))">
   <div class="dlg__head"><h2 class="h-dlg" id="coH" data-i18n="checkout"></h2><button class="x" type="button" data-close data-i18n-aria="close">✕</button></div>
-  <form id="coForm" class="grid gap-10 lg:grid-cols-[1.4fr_1fr] p-6" novalidate>
+  <form id="coForm" method="post" class="grid gap-10 lg:grid-cols-[1.4fr_1fr] p-6" novalidate>
     <div class="grid gap-8">
       <fieldset class="grid gap-4"><legend class="t-label pb-3" data-i18n="coContact"></legend>
         <div class="grid sm:grid-cols-2 gap-4">
@@ -559,7 +559,7 @@
 <!-- quote request -->
 <dialog id="qDlg" class="dlg" aria-labelledby="qH" style="width:min(640px, calc(100vw - 24px))">
   <div class="dlg__head"><h2 class="h-dlg" id="qH" data-i18n="quoteTitle"></h2><button class="x" type="button" data-close data-i18n-aria="close">✕</button></div>
-  <form id="qForm" class="grid gap-4 p-6">
+  <form id="qForm" method="post" class="grid gap-4 p-6">
     <p class="t-body" id="qFor"></p>
     <label class="field"><span class="t-label" data-i18n="name"></span><input class="inp" name="customerName" required minlength="2" maxlength="120" autocomplete="name"></label>
     <label hidden aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>

@@ -21,6 +21,12 @@ test('no initial optional scripts, reject and withdrawal are one action and shar
  assert.equal(p.requests[1].body.marketing,false);assert.equal(p.document.querySelector('#consent-panel').hidden,true);
  }finally{p.dom.window.close();}
 });
+test('chat is not a cookie purpose: the banner offers analytics and marketing only and records chat as false',async()=>{
+ const p=page();try{
+ assert.deepEqual([...p.document.querySelectorAll('#consent-panel input')].map(i=>i.name),['necessary','analytics','marketing']);
+ [...p.document.querySelectorAll('#consent-panel button')][0].click();await tick();assert.equal(p.requests[0].body.chat,false);assert.equal(p.requests[0].body.analytics,true);
+ }finally{p.dom.window.close();}
+});
 test('old or expired choices cannot enable optional purposes',()=>{
  for(const stored of [{v:1,analytics:true,expiresAt:Date.now()+1000},{v:3,analytics:true,expiresAt:Date.now()-1}]){const p=page(stored);try{assert.equal(p.dom.window.kpConsent.allows('analytics'),false);assert.equal(p.document.querySelector('#consent-panel').hidden,false);}finally{p.dom.window.close();}}
 });

@@ -30,20 +30,29 @@ test('no requests or chat storage before permission; analytics stops and clears 
  p.preferences.analytics=false;p.dom.window.dispatchEvent(new p.dom.window.Event('kp-consent-change'));const count=p.requests.length;p.document.querySelector('#target').click();await tick();assert.equal(p.requests.length,count);assert.equal(p.dom.window.sessionStorage.getItem('kp_analytics'),null);
  }finally{p.dom.window.close();}
 });
-test('chat confirms a send, renders message text safely and removes the widget/token on withdrawal',async()=>{
+test('chat needs no cookie consent: it sends, renders text safely and survives consent changes',async()=>{
  const messages=[{id:'m1',author:'VISITOR',body:'<script>private</script>',createdAt:new Date().toISOString()}];
- const p=page({chat:true},async(url,options)=>({ok:true,status:options.method==='POST'?201:200,json:async()=>({messages,status:'OPEN',expiresAt:new Date(Date.now()+86400000).toISOString()})}));try{
- p.document.querySelector('#kp-chat-launcher').click();const form=p.document.querySelector('#kp-chat-panel form');form.querySelector('textarea').value='<script>private</script>';form.dispatchEvent(new p.dom.window.Event('submit',{bubbles:true,cancelable:true}));await tick();await tick();
+ const p=page({},async(url,options)=>({ok:true,status:options.method==='POST'?201:200,json:async()=>({messages,status:'OPEN',expiresAt:new Date(Date.now()+86400000).toISOString()})}));try{
+ p.document.querySelector('#kp-chat-launcher').click();const form=p.document.querySelector('#kp-chat-panel form');assert.ok(form,'the chat opens on the first click without consent');
+ assert.equal(p.dom.window.localStorage.getItem('kp_chat'),null,'no key is stored before the visitor sends a message');
+ form.querySelector('textarea').value='<script>private</script>';form.dispatchEvent(new p.dom.window.Event('submit',{bubbles:true,cancelable:true}));await tick();await tick();
  assert.equal(form.querySelector('textarea').value,'');assert.equal(p.document.querySelectorAll('#kp-chat-log script').length,0);assert.match(p.document.querySelector('#kp-chat-log').textContent,/<script>private<\/script>/);
- const sent=p.requests.find(r=>r.options.method==='POST');assert.match(sent.options.headers.Authorization,/^Chat [a-f0-9]{64}$/);assert.equal(sent.body.start,true);
- p.preferences.chat=false;p.dom.window.dispatchEvent(new p.dom.window.Event('kp-consent-change'));assert.equal(p.document.querySelector('#kp-chat-panel'),null);assert.equal(p.dom.window.localStorage.getItem('kp_chat'),null);
+ const sent=p.requests.find(r=>r.options.method==='POST');assert.match(sent.options.headers.Authorization,/^Chat [a-f0-9]{64}$/);assert.equal(sent.body.start,true);assert.equal('consentId' in sent.body,false);
+ p.dom.window.dispatchEvent(new p.dom.window.Event('kp-consent-change'));assert.ok(p.document.querySelector('#kp-chat-panel'));assert.ok(p.dom.window.localStorage.getItem('kp_chat'));
+ }finally{p.dom.window.close();}
+});
+test('when the server cannot take messages, the chat says so and gives other ways to reach the team',async()=>{
+ const p=page({},async()=>({ok:false,status:503,json:async()=>({error:'Unavailable'})}));try{
+ p.document.querySelector('#kp-chat-launcher').click();await tick();await tick();
+ assert.match(p.document.querySelector('#kp-chat-status').textContent,/office@konkurentpack\.com/);assert.equal(p.document.querySelector('#kp-chat-panel textarea').disabled,true);
  }finally{p.dom.window.close();}
 });
 test('unconfirmed initial chat retries preserve the text, capability and message id',async()=>{
- const p=page({chat:true},async()=>{throw Error('offline');});try{
+ const p=page({},async()=>{throw Error('offline');});try{
  p.document.querySelector('#kp-chat-launcher').click();const form=p.document.querySelector('#kp-chat-panel form'),input=form.querySelector('textarea');input.value='Keep this text';
  for(let i=0;i<2;i++){form.dispatchEvent(new p.dom.window.Event('submit',{bubbles:true,cancelable:true}));await tick();}
- assert.equal(input.value,'Keep this text');assert.equal(p.requests[0].options.headers.Authorization,p.requests[1].options.headers.Authorization);assert.equal(p.requests[0].body.clientId,p.requests[1].body.clientId);assert.equal(p.requests[1].body.start,true);
+ const sends=p.requests.filter(r=>r.options.method==='POST');
+ assert.equal(input.value,'Keep this text');assert.equal(sends[0].options.headers.Authorization,sends[1].options.headers.Authorization);assert.equal(sends[0].body.clientId,sends[1].body.clientId);assert.equal(sends[1].body.start,true);
  }finally{p.dom.window.close();}
 });
 test('loading engagement before consent initializes never clears an existing chat capability',()=>{

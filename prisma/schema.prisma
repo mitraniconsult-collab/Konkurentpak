@@ -133,7 +133,7 @@ model ChatConversation {
   environment String @default("preview")
   id String @id @default(cuid())
   tokenHash String @unique
-  consentId String
+  consentId String? // set only on conversations started before chat stopped needing cookie consent
   locale String @default("bg")
   status String @default("OPEN")
   needsReply Boolean @default(true)

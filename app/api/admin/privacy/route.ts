@@ -13,10 +13,13 @@ export async function POST(request:Request){
  const result=await prisma.$transaction(async tx=>{
   if(data.action==='export'){
    const quotes=await tx.quoteRequest.findMany({where,orderBy:{createdAt:'desc'},take:1000});
-   await tx.auditEvent.create({data:{actorId:user.id,action:'privacy.export',targetId:`quotes:${quotes.length}`}});return {quotes};
+   const orders=await tx.order.findMany({where,orderBy:{createdAt:'desc'},take:1000,include:{lines:true}});
+   await tx.auditEvent.create({data:{actorId:user.id,action:'privacy.export',targetId:`quotes:${quotes.length}`}});return {quotes,orders};
   }
   const result=await tx.quoteRequest.updateMany({where,data:{customerName:'[erased]',email:'deleted@privacy.invalid',phone:null,company:null,material:null,notes:null}});
-  await tx.auditEvent.create({data:{actorId:user.id,action:'privacy.erase',targetId:`quotes:${result.count}`}});return {erased:result.count};
+  await tx.auditEvent.create({data:{actorId:user.id,action:'privacy.erase',targetId:`quotes:${result.count}`}});
+  // Orders are sales records kept for accounting, so erasure covers enquiries only and reports the orders it left.
+  return {erased:result.count,ordersKept:await tx.order.count({where})};
  });return NextResponse.json(result,{headers:{'Cache-Control':'no-store'}});
  }catch{return NextResponse.json({error:"Действието не е изпълнено."},{status:503});}
 }

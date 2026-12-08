@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import type { Role } from "./model";
 
 type Confirm = { title: string; text: string; ok: string; danger?: boolean; onOk: () => void };
-type Counts = { quotes: number; chats: number; legal: number };
+type Counts = { quotes: number; orders: number; chats: number; legal: number };
 type Admin = {
   client: SupabaseClient | null; ready: boolean; token: string; role: Role; email: string; userId: string; recovering: boolean; setRecovering: (v: boolean) => void;
   api: <T = Record<string, unknown>>(path: string, init?: RequestInit) => Promise<T>;
-  toast: (text: string) => void; confirm: (c: Confirm) => void;
+  toast: (text: string, undo?: () => void) => void; confirm: (c: Confirm) => void;
   dirty: boolean; setDirty: (v: boolean) => void; go: (href: string) => void;
   counts: Counts; refreshCounts: () => void; sound: boolean; setSound: (v: boolean) => void;
 };
@@ -37,10 +37,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [recovering, setRecovering] = useState(false);
-  const [toastText, setToastText] = useState(""), toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [toastText, setToastText] = useState(""), [toastUndo, setToastUndo] = useState<(() => void) | null>(null), toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [dialog, setDialog] = useState<Confirm | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [counts, setCounts] = useState<Counts>({ quotes: 0, chats: 0, legal: 0 });
+  const [counts, setCounts] = useState<Counts>({ quotes: 0, orders: 0, chats: 0, legal: 0 });
   const [sound, setSoundState] = useState(true);
   const lastChats = useRef<number | null>(null);
 
@@ -63,7 +63,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     return data as T;
   }, [token]);
 
-  const toast = useCallback((text: string) => { setToastText(text); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToastText(""), 2600); }, []);
+  // An undo stays on screen longer, so there is time to press it.
+  const toast = useCallback((text: string, undo?: () => void) => {
+    setToastText(text); setToastUndo(() => undo ?? null); clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => { setToastText(""); setToastUndo(null); }, undo ? 7000 : 2600);
+  }, []);
   const confirm = useCallback((c: Confirm) => setDialog(c), []);
   const go = useCallback((href: string) => {
     if (!dirty) { router.push(href); return; }
@@ -73,15 +77,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const refreshCounts = useCallback(async () => {
     if (!token || !role) return;
     try {
-      const [quotes, chats, pages] = await Promise.all([
+      const [quotes, orders, chats, pages] = await Promise.all([
         api<{ quotes: unknown[] }>("/api/admin/quotes?status=NEW"),
+        api<{ orders: unknown[] }>("/api/admin/orders?status=NEW").catch(() => ({ orders: [] })), // until db/orders.sql is applied
         api<{ conversations: { needsReply: boolean }[] }>("/api/admin/chat?status=OPEN"),
         api<{ pages: { legalReviewRequired: boolean }[] }>("/api/admin/pages"),
       ]);
       const waiting = chats.conversations.filter(c => c.needsReply).length;
       if (sound && lastChats.current !== null && waiting > lastChats.current) chime();
       lastChats.current = waiting;
-      setCounts({ quotes: quotes.quotes.length, chats: waiting, legal: pages.pages.filter(p => p.legalReviewRequired).length });
+      setCounts({ quotes: quotes.quotes.length, orders: orders.orders.length, chats: waiting, legal: pages.pages.filter(p => p.legalReviewRequired).length });
     } catch { /* counts are a convenience; each screen reports its own errors */ }
   }, [api, token, role, sound]);
   useEffect(() => {
@@ -103,13 +108,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const value: Admin = { client, ready, token, role, email: session?.user.email ?? "", userId: session?.user.id ?? "", recovering, setRecovering, api, toast, confirm, dirty, setDirty, go, counts, refreshCounts: () => void refreshCounts(), sound, setSound };
   return <AdminContext.Provider value={value}>
     {children}
+    {/* The confirm box and the notices float above every screen; this layer gives them the admin's styles without taking any space. */}
+    <div className="kpa kpa-float">
     {dialog && <div className="overlay" onClick={e => { if (e.target === e.currentTarget) setDialog(null); }}>
       <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="kpa-dialog-title">
         <h2 id="kpa-dialog-title">{dialog.title}</h2><p>{dialog.text}</p>
         <div className="actions"><button className="btn" onClick={() => setDialog(null)}>Откажи</button><button autoFocus className={`btn ${dialog.danger ? "danger" : "primary"}`} onClick={() => { const run = dialog.onOk; setDialog(null); run(); }}>{dialog.ok}</button></div>
       </div>
     </div>}
-    <div className={`toast ${toastText ? "show" : ""}`} role="status" aria-live="polite">{toastText}</div>
+    <div className={`toast ${toastText ? "show" : ""}`} role="status" aria-live="polite">{toastText}{toastUndo && <button className="toast-undo" onClick={() => { const undo = toastUndo; setToastText(""); setToastUndo(null); undo(); }}>Отмени</button>}</div>
+    </div>
   </AdminContext.Provider>;
 }
 

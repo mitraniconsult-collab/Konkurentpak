@@ -19,6 +19,34 @@ enum QuoteStatus {
   DECLINED
 }
 
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH_ON_DELIVERY
+  CARD
+}
+enum Carrier {
+  ECONT
+  SPEEDY
+  BOXNOW
+  SAMEDAY
+  DHL
+  OWN
+  OTHER
+}
+enum DeliveryMethod {
+  ECONT_OFFICE
+  SPEEDY_OFFICE
+  ADDRESS
+  PICKUP
+}
+
 model Category {
   id String @id @default(cuid())
   slug String @unique
@@ -169,4 +197,69 @@ model AnalyticsEvent {
   createdAt DateTime @default(now())
   @@index([createdAt])
   @@index([path,type,createdAt])
+}
+
+// An order placed in the shop. Lines keep the name and price at the time of ordering.
+model Order {
+  id String @id @default(cuid())
+  number Int @unique @default(autoincrement())
+  clientId String @unique
+  status OrderStatus @default(NEW)
+  locale String @default("bg")
+  customerName String
+  email String
+  phone String
+  companyName String?
+  companyEik String?
+  companyVat String?
+  deliveryMethod DeliveryMethod
+  city String?
+  address String?
+  paymentMethod PaymentMethod
+  paidAt DateTime?
+  notes String?
+  // The buyer's private link to the order status page.
+  accessToken String @unique @default(dbgenerated("replace((gen_random_uuid())::text, '-'::text, ''::text)"))
+  confirmedAt DateTime?
+  readyAt DateTime?
+  shippedAt DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+  cancelReason String?
+  carrier Carrier?
+  trackingNumbers String[] @default([])
+  trackingUrl String?
+  staffNotes OrderNote[]
+  subtotalCents Int
+  vatCents Int
+  totalCents Int
+  currency String @default("EUR")
+  lines OrderLine[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status,createdAt])
+  @@index([email])
+}
+
+model OrderLine {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields:[orderId],references:[id],onDelete:Cascade)
+  productId String
+  sku String
+  name String
+  unitCents Int
+  quantity Int
+  @@index([orderId])
+}
+
+// Team-only notes on an order; customers never see them.
+model OrderNote {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields:[orderId],references:[id],onDelete:Cascade)
+  actorId String
+  body String
+  createdAt DateTime @default(now())
+  @@index([orderId,createdAt])
 }

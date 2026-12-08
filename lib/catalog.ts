@@ -36,6 +36,11 @@ export const productBySlug = cache(async (slug: string) => {
   return prisma.product.findFirst({ where: { slug, status: "ACTIVE" }, select: publicProduct });
 });
 export type PublicProduct = Prisma.ProductGetPayload<{ select: typeof publicProduct }>;
+// Photos after the cover for one active product. An empty list if the gallery table is not migrated yet.
+export async function productGallery(productId: string) {
+  try { return await prisma.productImage.findMany({ where: { productId, product: { status: "ACTIVE" } }, select: { id: true }, orderBy: [{ position: "asc" }, { id: "asc" }] }); }
+  catch { return []; }
+}
 
 
 export async function relatedProducts(product: {id:string; categoryId:string}): Promise<PublicProduct[]> {

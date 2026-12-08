@@ -505,3 +505,19 @@
 }
 .kpa .store-link svg, .kpa .icon-btn svg { width: 16px; height: 16px; flex: none; }
 .kpa .list-sub { font-size: 13px; font-weight: 500; color: var(--muted); margin: 14px 0 2px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.kpa .photos.over { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: var(--r-card); }
+.kpa .photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kpa .photo { margin: 0; border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; background: var(--surface); }
+.kpa .photo-img { display: block; aspect-ratio: 4 / 3; background: var(--raised); }
+.kpa .photo-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kpa .photo figcaption { display: flex; align-items: center; gap: 2px; padding: 4px; min-height: 36px; }
+.kpa .photo figcaption .icon-btn { width: 28px; height: 28px; }
+.kpa .photo figcaption .icon-btn svg { width: 14px; height: 14px; }
+.kpa .photo figcaption .tag { margin-left: 4px; }
+.kpa .photo.add { display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; min-height: 140px; border: 1px dashed var(--control); background: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 12px; }
+.kpa .photo.add:hover { border-color: var(--accent); color: var(--text); }
+.kpa .photo.add b { color: var(--text); font-weight: 500; }
+.kpa .photo.add svg { width: 18px; height: 18px; }
+.kpa .photo.add.busy { cursor: progress; }
+.kpa .photos .hint { display: block; margin-top: 10px; }
+.kpa .photos .form-note { margin-top: 8px; }

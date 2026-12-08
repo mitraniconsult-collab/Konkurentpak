@@ -16,7 +16,7 @@ export function useData<T>(load: () => Promise<T>, deps: unknown[]) {
 }
 
 const AUDIT: Record<string, string> = {
-  "product.create": "създаде продукт", "product.update": "редактира продукт", "product.archive": "архивира продукт", "product.cover": "смени снимката на",
+  "product.create": "създаде продукт", "product.image.add": "добави снимка към", "product.image.remove": "изтри снимка от", "product.image.order": "пренареди снимките на", "product.cover.remove": "махна основната снимка на", "product.update": "редактира продукт", "product.archive": "архивира продукт", "product.cover": "смени снимката на",
   "product.related": "подреди свързаните продукти на", "category.create": "създаде категория", "chat.reply": "отговори в чата", "chat.close": "затвори разговор",
   "page.save": "запази страница", "privacy.export": "експортира лични данни", "privacy.erase": "заличи лични данни",
   "quote.new": "върна запитване в „Ново“", "quote.reviewing": "пое запитване", "quote.quoted": "изпрати оферта на", "quote.accepted": "отбеляза като прието запитване от", "quote.declined": "отказа запитване от",

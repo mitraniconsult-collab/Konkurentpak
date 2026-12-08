@@ -26,7 +26,7 @@ const ICONS = {
   search: "M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z m3.5 8 3 3",
   bell: "M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3L4 11Z M6.5 14h3",
   menu: "M2 4h12 M2 8h12 M2 12h12",
-  up: "m5 10 3-3 3 3", down: "m5 6 3 3 3-3", back: "M10 3.5 5.5 8l4.5 4.5",
+  up: "m5 10 3-3 3 3", down: "m5 6 3 3 3-3", back: "M10 3.5 5.5 8l4.5 4.5", left: "M10 3.5 5.5 8l4.5 4.5", right: "m6 3.5 4.5 4.5L6 12.5", star: "m8 2.5 1.7 3.6 3.8.5-2.8 2.6.7 3.8L8 11.2 4.6 13l.7-3.8L2.5 6.6l3.8-.5z", trash: "M3 4.5h10 M6.5 4.5V3h3v1.5 M4.5 4.5l.7 9h5.6l.7-9",
   logout: "M6.5 3H3v10h3.5 M10 5.5 12.5 8 10 10.5 M12.5 8H6",
 } as const;
 export type IconName = keyof typeof ICONS;
@@ -99,22 +99,26 @@ export const BarList = ({ rows }: { rows: { label: string; value: number }[] }) 
 };
 
 // Product photos are private until a product is active, so the admin fetches them with the staff token.
-const coverCache = new Map<string, string>();
-export function CoverImage({ id, version, className = "thumb", alt = "" }: { id: string; version?: string | null; className?: string; alt?: string }) {
-  const { token } = useAdmin(), ref = useRef<HTMLSpanElement>(null), cacheKey = `${id}:${version}`;
-  const [src, setSrc] = useState(coverCache.get(cacheKey) ?? "");
+const photoCache = new Map<string, string>();
+export function AuthedImage({ src, version, className = "thumb", alt = "", eager = false }: { src: string; version?: string | null; className?: string; alt?: string; eager?: boolean }) {
+  const { token } = useAdmin(), ref = useRef<HTMLSpanElement>(null), cacheKey = `${src}:${version}`;
+  const [url, setUrl] = useState(photoCache.get(cacheKey) ?? "");
   useEffect(() => {
-    if (!version || src || !token) return;
+    setUrl(photoCache.get(cacheKey) ?? "");
+    if (!version || photoCache.has(cacheKey) || !token) return;
     const el = ref.current, controller = new AbortController();
-    const load = () => fetch(`/api/admin/catalog/${id}/image`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: controller.signal })
-      .then(r => r.ok ? r.blob() : null).then(b => { if (b) { const u = URL.createObjectURL(b); coverCache.set(cacheKey, u); setSrc(u); } }).catch(() => {});
+    const load = () => fetch(src, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: controller.signal })
+      .then(r => r.ok ? r.blob() : null).then(b => { if (b) { const u = URL.createObjectURL(b); photoCache.set(cacheKey, u); setUrl(u); } }).catch(() => {});
+    if (eager) { void load(); return () => controller.abort(); }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); void load(); } }, { rootMargin: "200px" });
     if (el) io.observe(el);
     return () => { io.disconnect(); controller.abort(); };
-  }, [id, version, src, token, cacheKey]);
+  }, [src, version, token, cacheKey, eager]);
   if (!version) return <span className={`${className} empty`} title="Няма снимка"><Icon name="image" /></span>;
-  return <span ref={ref} className={className}>{src && <img src={src} alt={alt} />}</span>;
+  return <span ref={ref} className={className}>{url && <img src={url} alt={alt} />}</span>;
 }
+export const CoverImage = ({ id, version, className, alt }: { id: string; version?: string | null; className?: string; alt?: string }) =>
+  <AuthedImage src={`/api/admin/catalog/${id}/image`} version={version} className={className} alt={alt} />;
 
 export const Loading = ({ rows = 4 }: { rows?: number }) => <div className="loading" aria-busy="true" aria-label="Зареждане">{Array.from({ length: rows }, (_, i) => <span key={i} />)}</div>;
 export const Failed = ({ text, retry }: { text: string; retry?: () => void }) => <div className="failed" role="alert"><span>{text}</span>{retry && <button className="link" onClick={retry}>Опитай пак</button>}</div>;

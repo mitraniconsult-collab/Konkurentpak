@@ -19,3 +19,14 @@ export function coverSrc(product: { id: string; updatedAt: Date | string; coverI
   if (!product.coverImageKey) return null;
   return `/api/product-images/${product.id}?v=${new Date(product.updatedAt).getTime()}`;
 }
+
+// Photos after the cover; nine in all. Kept small because the bytes live in PostgreSQL (see docs/PRODUCT-COVERS.md).
+export const galleryMax = 8;
+export function gallerySrc(productId: string, imageId: string, updatedAt: Date | string) {
+  return `/api/product-images/${productId}/${imageId}?v=${new Date(updatedAt).getTime()}`;
+}
+// A new order must name every existing photo exactly once; anything else is rejected.
+export function imageOrder(input: unknown, existing: string[]): string[] | null {
+  if (!Array.isArray(input) || input.length !== existing.length || input.some(id => typeof id !== "string" || !existing.includes(id)) || new Set(input).size !== input.length) return null;
+  return input as string[];
+}

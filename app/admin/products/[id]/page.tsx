@@ -7,7 +7,7 @@ import { describeAudit, useData } from "../../_lib/data";
 import { ago, parsePrice, priceInput, eur, type AuditEvent, type Category, type Product, type ProductStatus } from "../../_lib/model";
 import { attributeLabels, colours, flutes, materials } from "../../../../lib/product-attributes";
 import { BoxFigure, Failed, Icon, Loading, ProductPill, useTitle } from "../../_lib/ui";
-import { ProductCover } from "../../product-cover";
+import { ProductPhotos } from "../../product-photos";
 import { ProductRelations } from "../../product-relations";
 
 const FLUTE_THICKNESS: Record<string, string> = { E: "1,5–2,0 мм", B: "2,5–3,0 мм", C: "3,5–4,0 мм", EC: "5,0–5,5 мм", BC: "6,5–7,0 мм" };
@@ -143,8 +143,8 @@ export default function ProductPage() {
           {([["DRAFT", "Чернова", "Вижда се само тук"], ["ACTIVE", "Активен", "Видим в магазина и може да се поръча"], ["ARCHIVED", "Архивиран", "Скрит, историята се пази"]] as const).map(([v, text, note]) =>
             <label key={v}><input type="radio" name="status" value={v} checked={form.status === v} onChange={() => set({ status: v })} /><span><b>{text}</b><small>{note}</small></span></label>)}
         </div></div></section>
-        <section className="card"><div className="card-head"><h2>Снимка</h2><div className="meta">JPG, PNG, WebP до 2 MB</div></div><div className="card-body">
-          {isNew ? <p className="muted">Запазете продукта, за да добавите снимка.</p> : <ProductCover key={id} id={id} hasCover={!!product?.coverImageKey} name={form.nameBg} />}
+        <section className="card"><div className="card-head"><h2>Снимки</h2><div className="meta">JPG, PNG, WebP до 2 MB</div></div><div className="card-body">
+          {isNew ? <p className="muted">Запазете продукта, за да добавите снимки.</p> : <ProductPhotos key={id} id={id} coverKey={product?.coverImageKey} name={form.nameBg} />}
         </div></section>
         <section className="card"><div className="card-head"><h2>Организация</h2></div><div className="card-body"><div className="form-grid">
           <div className="field"><label htmlFor="categoryId">Категория</label><select id="categoryId" className="select" {...field("categoryId")}>{!form.categoryId && <option value="">Изберете</option>}{data.categories.map(c => <option key={c.id} value={c.id}>{c.nameBg}</option>)}</select>{err("categoryId")}</div>

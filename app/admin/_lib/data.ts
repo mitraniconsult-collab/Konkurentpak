@@ -25,6 +25,7 @@ const AUDIT: Record<string, string> = {
 };
 // Audit rows keep only ids; this turns them into a sentence using whatever the screen already loaded.
 export function describeAudit(e: AuditEvent, me: string, ctx: { products?: Product[]; quotes?: Quote[]; pages?: ContentPage[]; orders?: Order[] }, myEmail = "") {
+  e = { ...e, action: e.action.replace(/\.mail$/, "") };
   const mine = e.actorId === me, who = mine ? "Вие" : `Служител ${e.actorId.slice(0, 4)}`;
   const badge = mine ? (myEmail.split("@")[0].split(/[._-]/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("") || "Вие") : e.actorId.slice(0, 2).toUpperCase();
   const target = ctx.products?.find(p => p.id === e.targetId)?.nameBg

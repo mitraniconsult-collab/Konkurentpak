@@ -29,6 +29,7 @@ const ICONS = {
   menu: "M2 4h12 M2 8h12 M2 12h12",
   up: "m5 10 3-3 3 3", down: "m5 6 3 3 3-3", back: "M10 3.5 5.5 8l4.5 4.5", left: "M10 3.5 5.5 8l4.5 4.5", right: "m6 3.5 4.5 4.5L6 12.5", star: "m8 2.5 1.7 3.6 3.8.5-2.8 2.6.7 3.8L8 11.2 4.6 13l.7-3.8L2.5 6.6l3.8-.5z", trash: "M3 4.5h10 M6.5 4.5V3h3v1.5 M4.5 4.5l.7 9h5.6l.7-9",
   cart: "M2 3h2l1.6 7.5h7L14 5H5 M6.5 13.2a.8.8 0 1 0 0-.1z M11.5 13.2a.8.8 0 1 0 0-.1z",
+  check: "m3.5 8.5 3 3 6-7", print: "M4.5 6V2.5h7V6 M4.5 11h-2V6h11v5h-2 M4.5 9h7v4.5h-7z", more: "M3.5 8h.01 M8 8h.01 M12.5 8h.01",
   logout: "M6.5 3H3v10h3.5 M10 5.5 12.5 8 10 10.5 M12.5 8H6",
 } as const;
 export type IconName = keyof typeof ICONS;

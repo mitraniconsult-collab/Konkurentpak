@@ -1,6 +1,6 @@
 // Shapes returned by /api/admin/*, plus the formatting every admin screen shares.
 import type { QuoteStatusValue } from "../../../lib/quote-status";
-import type { DeliveryMethodValue, OrderStatusValue, PaymentMethodValue } from "../../../lib/orders";
+import type { CarrierValue, DeliveryMethodValue, OrderStatusValue, PaymentMethodValue } from "../../../lib/orders";
 
 export type Role = "admin" | "editor" | "";
 export type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
@@ -18,8 +18,22 @@ export type OrderLine = { id: string; productId: string; sku: string; name: stri
 export type Order = {
   id: string; number: number; status: OrderStatusValue; locale: string; customerName: string; email: string; phone: string; companyName: string | null; companyEik: string | null; companyVat: string | null;
   deliveryMethod: DeliveryMethodValue; city: string | null; address: string | null; paymentMethod: PaymentMethodValue; paidAt: string | null; notes: string | null;
-  subtotalCents: number; vatCents: number; totalCents: number; createdAt: string; lines: OrderLine[];
+  subtotalCents: number; vatCents: number; totalCents: number; createdAt: string; updatedAt: string; lines: OrderLine[];
+  confirmedAt: string | null; readyAt: string | null; shippedAt: string | null; completedAt: string | null; cancelledAt: string | null; cancelReason: string | null;
+  carrier: CarrierValue | null; trackingNumbers: string[]; trackingUrl: string | null;
 };
+export type OrderNote = { id: string; actorId: string; body: string; createdAt: string };
+export type OrderProduct = { id: string; stock: number; status: ProductStatus; coverImageKey: string | null; updatedAt: string; lengthMm: number | null; widthMm: number | null; heightMm: number | null };
+// When an order has waited long enough to need a nudge, in hours.
+export const orderLate = { NEW: 24, CONFIRMED: 48, UNPAID: 72, SHIPPED: 168 };
+// What has been waiting too long, in words, or "" when nothing has.
+export function orderLateness(o: Order) {
+  if (o.status === "NEW" && hoursSince(o.createdAt) >= orderLate.NEW) return `чака потвърждение ${waited(o.createdAt)}`;
+  if (o.status === "CONFIRMED" && o.confirmedAt && !o.readyAt && (o.paidAt || o.paymentMethod === "CASH_ON_DELIVERY") && hoursSince(o.confirmedAt) >= orderLate.CONFIRMED) return `чака изпращане ${waited(o.confirmedAt)}`;
+  if (o.status === "SHIPPED" && o.shippedAt && hoursSince(o.shippedAt) >= orderLate.SHIPPED) return `изпратена преди ${waited(o.shippedAt)}`;
+  if (!o.paidAt && o.paymentMethod === "BANK_TRANSFER" && o.confirmedAt && ["CONFIRMED", "SHIPPED"].includes(o.status) && hoursSince(o.confirmedAt) >= orderLate.UNPAID) return `без плащане ${waited(o.confirmedAt)}`;
+  return "";
+}
 export type ChatSummary = { id: string; locale: string; status: string; needsReply: boolean; updatedAt: string; messages: { body: string; author: string }[] };
 export type ChatMessage = { id: string; clientId?: string; author: string; body: string; createdAt: string };
 export type AuditEvent = { id: string; actorId: string; action: string; targetId: string; createdAt: string };

@@ -3,7 +3,8 @@ import { prisma } from "./prisma";
 import { sendMail } from "./mail";
 import { coverSrc } from "./product-media";
 import { sourceRange } from "./source-catalogue";
-import { maxTotalCents, orderEmail, orderTotals, type CartItem, type MailOrder, type OrderInput } from "./orders";
+import { siteOrigin } from "./catalog-seo";
+import { maxTotalCents, orderEmail, orderTotals, type CartItem, type MailOrder, type OrderInput, type OrderMailKind } from "./orders";
 
 type Db = Prisma.TransactionClient;
 const productFields = { id: true, sku: true, slug: true, nameBg: true, nameEn: true, priceCents: true, stock: true, status: true, coverImageKey: true, updatedAt: true } as const;
@@ -57,8 +58,10 @@ export async function placeOrder(input: OrderInput): Promise<{ order: SavedOrder
   }
 }
 
-const mailOrder = (o: SavedOrder): MailOrder => ({ ...o, locale: o.locale === "en" ? "en" : "bg" });
-export async function sendOrderEmails(o: SavedOrder, kind: "placed" | "CONFIRMED" | "SHIPPED" | "CANCELLED") {
+// The buyer's private page for this order; the token is random and only sent to the buyer.
+export const statusPath = (o: { locale: string; accessToken: string }) => `/${o.locale === "en" ? "en" : "bg"}/order/${o.accessToken}`;
+const mailOrder = (o: SavedOrder): MailOrder => ({ ...o, locale: o.locale === "en" ? "en" : "bg", statusUrl: siteOrigin() + statusPath(o) });
+export async function sendOrderEmails(o: SavedOrder, kind: Exclude<OrderMailKind, "staff">) {
   await sendMail({ to: o.email, ...orderEmail(mailOrder(o), kind) });
   if (kind === "placed" && process.env.ORDER_NOTIFY_EMAIL) await sendMail({ to: process.env.ORDER_NOTIFY_EMAIL, ...orderEmail(mailOrder(o), "staff") });
 }

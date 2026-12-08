@@ -7,7 +7,7 @@ import { readCart, useCart, writeCart } from "../../cart-client";
 type Line = { productId: string; quantity: number; slug: string; sku: string; name: string; unitCents: number; stock: number; image: string | null; problem: null | "unavailable" | "stock" };
 type Totals = { subtotalCents: number; vatCents: number; totalCents: number };
 type Priced = Totals & { lines: Line[]; ready: boolean };
-type Receipt = Totals & { number: number; email: string; deliveryMethod: DeliveryMethodValue; paymentMethod: PaymentMethodValue; lines: { sku: string; name: string; unitCents: number; quantity: number }[]; mail: boolean };
+type Receipt = Totals & { number: number; email: string; statusPath: string; deliveryMethod: DeliveryMethodValue; paymentMethod: PaymentMethodValue; lines: { sku: string; name: string; unitCents: number; quantity: number }[]; mail: boolean };
 
 const copy = {
   bg: {
@@ -23,6 +23,7 @@ const copy = {
     changed: "Цените или наличността са променени. Прегледайте количката и изпратете отново.", field: "Проверете отбелязаното поле.",
     tooMany: "Изпратени са твърде много поръчки. Опитайте след няколко минути или се обадете на 02 925 1335.", failed: "Поръчката не е потвърдена. Опитайте отново или се обадете на 02 925 1335.",
     network: "Няма връзка със сървъра. Опитайте отново: поръчката няма да бъде изпратена два пъти.",
+    follow: "Следете поръчката", followNote: "Запазете тази връзка: на нея виждате състоянието и проследяването на пратката.",
     done: (n: number) => `Поръчка № ${n} е получена`, thanks: "Благодарим! Ще прегледаме поръчката и ще потвърдим наличността и срока до един работен ден.", mailed: (e: string) => `Потвърждение ще получите на ${e}.`,
   },
   en: {
@@ -38,6 +39,7 @@ const copy = {
     changed: "Prices or stock have changed. Review your cart and send it again.", field: "Check the highlighted field.",
     tooMany: "Too many orders have been sent. Try again in a few minutes or call +359 2 925 1335.", failed: "The order was not confirmed. Try again or call +359 2 925 1335.",
     network: "No connection to the server. Try again: the order will not be sent twice.",
+    follow: "Follow your order", followNote: "Keep this link: it shows the order status and the parcel tracking.",
     done: (n: number) => `Order № ${n} received`, thanks: "Thank you! We will check your order and confirm availability and timing within one working day.", mailed: (e: string) => `A confirmation will be sent to ${e}.`,
   },
 };
@@ -106,7 +108,8 @@ export function Checkout({ locale }: { locale: "bg" | "en" }) {
       <Totals t={t} fmt={fmt} totals={receipt} />
       <div><span>{t.shipping}</span><span>{L.delivery[receipt.deliveryMethod]}</span></div>
     </div>
-    <a className="button" href={`/${locale}/products`}>{t.browse}</a>
+    <p className="follow"><a className="button" href={receipt.statusPath}>{t.follow}</a> <a className="button secondary" href={`/${locale}/products`}>{t.browse}</a></p>
+    <p className="muted">{t.followNote}</p>
   </section>;
 
   return <>

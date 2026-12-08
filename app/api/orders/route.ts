@@ -4,13 +4,13 @@ import { allowedOrigin, limitRequest } from "../../../lib/security";
 import { databaseDiagnostic } from "../../../lib/database-diagnostic";
 import { orderInput } from "../../../lib/orders";
 import { mailConfigured } from "../../../lib/mail";
-import { OrderRefused, placeOrder, priceCart, sendOrderEmails, type SavedOrder } from "../../../lib/order-store";
+import { OrderRefused, placeOrder, priceCart, sendOrderEmails, statusPath, type SavedOrder } from "../../../lib/order-store";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store" };
 const reply = (error: string, status: number, extra: object = {}) => NextResponse.json({ error, ...extra }, { status, headers });
 // What the customer sees on the confirmation screen; staff-only fields stay out.
-const receipt = (o: SavedOrder) => ({ number: o.number, email: o.email, deliveryMethod: o.deliveryMethod, paymentMethod: o.paymentMethod, subtotalCents: o.subtotalCents, vatCents: o.vatCents, totalCents: o.totalCents,
+const receipt = (o: SavedOrder) => ({ number: o.number, email: o.email, statusPath: statusPath(o), deliveryMethod: o.deliveryMethod, paymentMethod: o.paymentMethod, subtotalCents: o.subtotalCents, vatCents: o.vatCents, totalCents: o.totalCents,
   lines: o.lines.map(l => ({ sku: l.sku, name: l.name, unitCents: l.unitCents, quantity: l.quantity })) });
 
 export async function POST(request: Request) {

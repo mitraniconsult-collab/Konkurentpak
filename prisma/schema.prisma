@@ -31,6 +31,15 @@ enum PaymentMethod {
   CASH_ON_DELIVERY
   CARD
 }
+enum Carrier {
+  ECONT
+  SPEEDY
+  BOXNOW
+  SAMEDAY
+  DHL
+  OWN
+  OTHER
+}
 enum DeliveryMethod {
   ECONT_OFFICE
   SPEEDY_OFFICE
@@ -209,6 +218,18 @@ model Order {
   paymentMethod PaymentMethod
   paidAt DateTime?
   notes String?
+  // The buyer's private link to the order status page.
+  accessToken String @unique @default(dbgenerated("replace((gen_random_uuid())::text, '-'::text, ''::text)"))
+  confirmedAt DateTime?
+  readyAt DateTime?
+  shippedAt DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+  cancelReason String?
+  carrier Carrier?
+  trackingNumbers String[] @default([])
+  trackingUrl String?
+  staffNotes OrderNote[]
   subtotalCents Int
   vatCents Int
   totalCents Int
@@ -230,4 +251,15 @@ model OrderLine {
   unitCents Int
   quantity Int
   @@index([orderId])
+}
+
+// Team-only notes on an order; customers never see them.
+model OrderNote {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields:[orderId],references:[id],onDelete:Cascade)
+  actorId String
+  body String
+  createdAt DateTime @default(now())
+  @@index([orderId,createdAt])
 }

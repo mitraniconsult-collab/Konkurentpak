@@ -33,7 +33,7 @@ function check(f: Form) {
 export default function ProductPage() {
   const { id } = useParams<{ id: string }>(), isNew = id === "new";
   const router = useRouter();
-  const { api, role, userId, toast, setDirty, dirty } = useAdmin();
+  const { api, role, userId, email, toast, setDirty, dirty } = useAdmin();
   const { data, error, reload } = useData(async () => {
     const [catalog, audit] = await Promise.all([api<{ products: Product[]; categories: Category[] }>("/api/admin/catalog"), role === "admin" && !isNew ? api<{ events: AuditEvent[] }>("/api/admin/audit") : Promise.resolve({ events: [] })]);
     return { ...catalog, events: audit.events.filter(e => e.targetId === id) };
@@ -157,7 +157,7 @@ export default function ProductPage() {
           <div className="d">{description.slice(0, 155)}{description.length > 155 ? "…" : ""}</div>
         </div></div></section>
         {role === "admin" && !isNew && <section className="card"><div className="card-head"><h2>История</h2><div className="meta"><AdminLink className="link" href="/admin/audit">Всички</AdminLink></div></div><div className="card-body">
-          {data.events.length ? data.events.slice(0, 4).map(e => { const a = describeAudit(e, userId, {}); return <div className="activity" key={e.id}><span className="avatar sm">{a.who === "Вие" ? "Вие" : a.who.slice(-4)}</span><p className="small">{a.who} {a.what}</p><small>{ago(e.createdAt)}</small></div>; }) : <p className="muted small">Няма записани промени сред последните 100 действия.</p>}
+          {data.events.length ? data.events.slice(0, 4).map(e => { const a = describeAudit(e, userId, {}, email); return <div className="activity" key={e.id}><span className="avatar sm">{a.badge}</span><p className="small">{a.who} {a.what}</p><small>{ago(e.createdAt)}</small></div>; }) : <p className="muted small">Няма записани промени сред последните 100 действия.</p>}
         </div></section>}
       </div>
     </form>

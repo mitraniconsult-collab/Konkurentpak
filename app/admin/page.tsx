@@ -3,14 +3,14 @@
 import { AdminLink, useAdmin } from "./_lib/admin";
 import { describeAudit, useData } from "./_lib/data";
 import { ago, int, isLate, lateHours, waited, weekStart, type AuditEvent, type ChatSummary, type ContentPage, type Product, type Quote, type Stats } from "./_lib/model";
-import { BarList, BoxFigure, commonScale, Failed, Icon, LineChart, Loading, useTitle } from "./_lib/ui";
+import { BarList, BoxFigure, commonScale, Failed, Icon, LineChart, Loading, QuotePill, useTitle } from "./_lib/ui";
 
 const pageName = (path: string, products: Product[]) => path === "/" ? "Начална страница" : path === "/bg/products" ? "Каталог" : path === "/en/products" ? "Каталог (EN)"
   : products.find(p => path.endsWith(`/products/${p.slug}`))?.nameBg ?? path;
 
 export default function Overview() {
   useTitle("Табло");
-  const { api, role, userId } = useAdmin();
+  const { api, role, userId, email } = useAdmin();
   const { data, error, loading, reload } = useData(async () => {
     const [quotes, chats, catalog, stats, pages, audit] = await Promise.all([
       api<{ quotes: Quote[] }>("/api/admin/quotes"), api<{ conversations: ChatSummary[] }>("/api/admin/chat?status=OPEN"),
@@ -30,6 +30,7 @@ export default function Overview() {
   const thisWeek = weekStart(), lastWeek = new Date(+thisWeek - 7 * 864e5);
   const weekCount = quotes.filter(q => new Date(q.createdAt) >= thisWeek).length, lastWeekCount = quotes.filter(q => new Date(q.createdAt) >= lastWeek && new Date(q.createdAt) < thisWeek).length;
   const quoted = quotes.filter(q => q.status === "QUOTED");
+  const recent = quotes.filter(q => q.status !== "NEW").sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
   const views = stats.types.find(t => t.type === "pageview")?._count._all ?? 0;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia" }).format(new Date());
   const fullDays = stats.daily.filter(d => d.day !== today), todayViews = stats.daily.find(d => d.day === today)?.views ?? 0;
@@ -78,6 +79,10 @@ export default function Overview() {
             </div>)
           : <p className="empty-line">Няма нови запитвания и разговори без отговор. Новите се появяват тук автоматично.</p>}
           {waiting.length > 6 && <div className="card-foot"><AdminLink className="link" href="/admin/quotes">Още {waiting.length - 6}</AdminLink></div>}
+          {waiting.length < 4 && recent.length > 0 && <>
+            <h3 className="list-sub">Наскоро обработени</h3>
+            {recent.slice(0, 5 - Math.max(1, waiting.length)).map(q => <AdminLink className="todo" key={q.id} href={`/admin/quotes/${q.id}`}><div><b>{q.company || q.customerName}</b><small>{int(q.lengthMm)} × {int(q.widthMm)} × {int(q.heightMm)} мм · <span className="num">{int(q.quantity)}</span> бр. · {ago(q.createdAt)}</small></div><QuotePill status={q.status} /></AdminLink>)}
+          </>}
         </div>
       </section>
       <section className="card fill">
@@ -106,7 +111,7 @@ export default function Overview() {
       <section className="card">
         <div className="card-head"><h2>{role === "admin" ? "Последни действия" : "Наскоро променени продукти"}</h2><div className="meta">{role === "admin" ? <AdminLink className="link" href="/admin/audit">История</AdminLink> : <AdminLink className="link" href="/admin/products">Продукти</AdminLink>}</div></div>
         <div className="card-body tight">{role === "admin"
-          ? (audit.length ? audit.slice(0, 4).map(e => { const a = describeAudit(e, userId, { products, quotes, pages }); return <div className="activity" key={e.id}><span className="avatar sm">{a.who === "Вие" ? "Вие" : a.who.slice(-4)}</span><p><b>{a.who}</b> {a.what} <span className="muted">{a.target}</span></p><small>{ago(e.createdAt)}</small></div>; }) : <p className="empty-line">Още няма записани действия.</p>)
+          ? (audit.length ? audit.slice(0, 4).map(e => { const a = describeAudit(e, userId, { products, quotes, pages }, email); return <div className="activity" key={e.id}><span className="avatar sm">{a.badge}</span><p><b>{a.who}</b> {a.what} <span className="muted">{a.target}</span></p><small>{ago(e.createdAt)}</small></div>; }) : <p className="empty-line">Още няма записани действия.</p>)
           : [...products].sort((a, b) => +new Date(b.updatedAt ?? 0) - +new Date(a.updatedAt ?? 0)).slice(0, 4).map(p => <AdminLink className="todo" key={p.id} href={`/admin/products/${p.id}`}><div><b>{p.nameBg}</b><small>{p.sku}</small></div><small>{p.updatedAt ? ago(p.updatedAt) : ""}</small></AdminLink>)}
         </div>
       </section>

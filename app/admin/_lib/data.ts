@@ -22,11 +22,12 @@ const AUDIT: Record<string, string> = {
   "quote.new": "върна запитване в „Ново“", "quote.reviewing": "пое запитване", "quote.quoted": "изпрати оферта на", "quote.accepted": "отбеляза като прието запитване от", "quote.declined": "отказа запитване от",
 };
 // Audit rows keep only ids; this turns them into a sentence using whatever the screen already loaded.
-export function describeAudit(e: AuditEvent, me: string, ctx: { products?: Product[]; quotes?: Quote[]; pages?: ContentPage[] }) {
-  const who = e.actorId === me ? "Вие" : `Служител ${e.actorId.slice(0, 4)}`;
+export function describeAudit(e: AuditEvent, me: string, ctx: { products?: Product[]; quotes?: Quote[]; pages?: ContentPage[] }, myEmail = "") {
+  const mine = e.actorId === me, who = mine ? "Вие" : `Служител ${e.actorId.slice(0, 4)}`;
+  const badge = mine ? (myEmail.split("@")[0].split(/[._-]/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("") || "Вие") : e.actorId.slice(0, 2).toUpperCase();
   const target = ctx.products?.find(p => p.id === e.targetId)?.nameBg
     ?? (() => { const q = ctx.quotes?.find(x => x.id === e.targetId); return q ? q.company || q.customerName : undefined; })()
     ?? ctx.pages?.find(p => p.slug === e.targetId)?.titleBg
     ?? (e.targetId.startsWith("quotes:") ? `${e.targetId.slice(7)} запитвания` : e.action.startsWith("chat.") ? "" : e.targetId);
-  return { who, what: AUDIT[e.action] ?? e.action, target };
+  return { who, badge, what: AUDIT[e.action] ?? e.action, target };
 }

@@ -8,7 +8,7 @@ import { Failed, Loading, useTitle } from "../_lib/ui";
 
 export default function Audit() {
   useTitle("История");
-  const { api, role, userId } = useAdmin();
+  const { api, role, userId, email } = useAdmin();
   const [mine, setMine] = useState(false);
   const { data, error, reload } = useData(async () => {
     if (role !== "admin") return null;
@@ -23,7 +23,7 @@ export default function Audit() {
     {error && <Failed text={error} retry={reload} />}
     {!data ? !error && <Loading rows={8} /> : <div className="card narrow-wide"><table className="data compact">
       <thead><tr><th>Кой</th><th>Действие</th><th>Обект</th><th className="num">Кога</th></tr></thead>
-      <tbody>{events.length ? events.map(e => { const a = describeAudit(e, userId, data.ctx); return <tr key={e.id} className="no-hover"><td><div className="cell-id"><span className="avatar sm">{a.who === "Вие" ? "Вие" : a.who.slice(-4)}</span><b className="w500">{a.who}</b></div></td><td>{a.what}</td><td className="muted">{a.target || "—"}</td><td className="num muted small">{dateTime(e.createdAt)}</td></tr>; })
+      <tbody>{events.length ? events.map(e => { const a = describeAudit(e, userId, data.ctx, email); return <tr key={e.id} className="no-hover"><td><div className="cell-id"><span className="avatar sm">{a.badge}</span><b className="w500">{a.who}</b></div></td><td>{a.what}</td><td className="muted">{a.target || "—"}</td><td className="num muted small">{dateTime(e.createdAt)}</td></tr>; })
         : <tr className="no-hover"><td colSpan={4} className="muted center">Няма действия.</td></tr>}</tbody>
     </table></div>}
   </div>;

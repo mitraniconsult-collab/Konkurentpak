@@ -95,7 +95,7 @@ function QuoteDetail({ quote: x, products, events, busy, setStatus, me, staffEma
     {total !== null && <div className="estimate mb"><div><span className="muted">По каталожна цена</span><br /><span className="num">{int(x.quantity)} × {eur(product!.priceCents)}</span>{short > 0 && <> · <span className="finding">не достигат <span className="num">{int(short)}</span> бр. на склад</span></>}</div><b className="num">{eur(total)}</b></div>}
     <section>
       <h2 className="sub-h">Хронология</h2>
-      {events.map(e => { const a = describeAudit(e, me, {}); return <div className="activity" key={e.id}><span className="avatar sm">{a.who === "Вие" ? "Вие" : a.who.slice(-4)}</span><p><b>{a.who}</b> {a.what.replace(/ (на|от)$/, "")}</p><small>{ago(e.createdAt)}</small></div>; })}
+      {events.map(e => { const a = describeAudit(e, me, {}, staffEmail); return <div className="activity" key={e.id}><span className="avatar sm">{a.badge}</span><p><b>{a.who}</b> {a.what.replace(/ (на|от)$/, "")}</p><small>{ago(e.createdAt)}</small></div>; })}
       <div className="activity"><span className="avatar sm plain"><Icon name="enquiry" /></span><p>Запитването е получено през сайта</p><small>{ago(x.createdAt)}</small></div>
     </section>
   </div>;

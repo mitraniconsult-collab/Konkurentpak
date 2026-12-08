@@ -504,3 +504,4 @@
   .kpa .data td .row-link::after { inset: -12px -60px -12px -56px; }
 }
 .kpa .store-link svg, .kpa .icon-btn svg { width: 16px; height: 16px; flex: none; }
+.kpa .list-sub { font-size: 13px; font-weight: 500; color: var(--muted); margin: 14px 0 2px; padding-top: 12px; border-top: 1px solid var(--rule); }

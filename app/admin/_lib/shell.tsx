@@ -78,11 +78,13 @@ const Brand = () => <><img src="/img/favicon-192.png" alt="" width={26} height={
 function SignIn() {
   const { client } = useAdmin();
   const [email, setEmail] = useState(""), [password, setPassword] = useState(""), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
-  async function login(event: React.FormEvent) {
+  async function login(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!client || busy) return;
+    // Read the fields themselves: a password manager can fill them without React seeing a change.
+    const fields = new FormData(event.currentTarget), typedEmail = String(fields.get("email") ?? "").trim(), typedPassword = String(fields.get("password") ?? "");
     setBusy(true); setMessage("");
     try {
-      const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+      const { error } = await client.auth.signInWithPassword({ email: typedEmail, password: typedPassword });
       if (error) setMessage(error.code === "over_request_rate_limit" ? "Твърде много опити за вход. Изчакайте няколко минути и опитайте отново." : "Входът е неуспешен. Проверете имейла и паролата или използвайте „Забравена парола“.");
     } catch { setMessage("Не успяхме да се свържем със системата за вход. Проверете връзката си и опитайте отново."); }
     finally { setBusy(false); setPassword(""); }
@@ -101,11 +103,11 @@ function SignIn() {
     } catch { setMessage("Линкът не е изпратен. Проверете връзката си и опитайте отново."); }
     finally { setBusy(false); }
   }
-  return <div className="center-screen"><form className="sign-in" onSubmit={login}>
+  return <div className="center-screen"><form className="sign-in" method="post" onSubmit={login}>
     <div className="brand"><Brand /></div>
     <h1>Вход за служители</h1>
-    <div className="field"><label htmlFor="kpa-email">Имейл</label><input id="kpa-email" className="input" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></div>
-    <div className="field"><label htmlFor="kpa-password">Парола</label><input id="kpa-password" className="input" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></div>
+    <div className="field"><label htmlFor="kpa-email">Имейл</label><input id="kpa-email" name="email" className="input" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></div>
+    <div className="field"><label htmlFor="kpa-password">Парола</label><input id="kpa-password" name="password" className="input" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></div>
     <button className="btn primary wide" disabled={busy}>{busy ? "Влизане…" : "Вход"}</button>
     <button type="button" className="btn ghost wide" disabled={busy} onClick={() => void recover()}>Забравена парола</button>
     {message && <p className="form-note" role="status">{message}</p>}

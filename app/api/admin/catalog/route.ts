@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const [products, categories] = await prisma.$transaction([
       prisma.product.findMany({
         where: q ? { OR: [{ nameBg: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {},
-        select: { id: true, sku: true, slug: true, nameBg: true, nameEn: true, descriptionBg: true, descriptionEn: true, priceCents: true, stock: true, status: true, categoryId: true, coverImageKey: true, material:true,flute:true,colour:true,lengthMm:true,widthMm:true,heightMm:true },
+        select: { id: true, sku: true, slug: true, nameBg: true, nameEn: true, descriptionBg: true, descriptionEn: true, priceCents: true, stock: true, status: true, categoryId: true, coverImageKey: true, material:true,flute:true,colour:true,lengthMm:true,widthMm:true,heightMm:true, updatedAt: true },
         orderBy: { updatedAt: "desc" }, take: 100
       }),
       prisma.category.findMany({ select: { id: true, nameBg: true, slug: true }, orderBy: { nameBg: "asc" } })

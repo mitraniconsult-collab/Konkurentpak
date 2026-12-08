@@ -1,11 +1,43 @@
 "use client";
-import {useState} from "react";
-import {useStaff} from "../use-staff";
-import "../tools.css";
-export default function Privacy(){const {token,role,ready}=useStaff();const [email,setEmail]=useState(''),[confirmation,setConfirmation]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- async function run(action:'export'|'erase'){
- if(busy||!email||action==='erase'&&confirmation!=='ИЗТРИЙ')return;setBusy(true);setMessage('');
- try{const response=await fetch('/api/admin/privacy',{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({email,action,confirm:action==='erase'?'ERASE':undefined})});const data=await response.json();if(!response.ok)throw Error(data.error);
- if(action==='export'){const file=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download='personal-data-export.json';link.click();URL.revokeObjectURL(url);setMessage(`Експортирани запитвания: ${data.quotes.length}.`);}else{setMessage(`Заличени лични данни в запитвания: ${data.erased}.`);setConfirmation('');}
- }catch(error){setMessage(error instanceof Error?error.message:'Неуспешно действие.');}finally{setBusy(false);}}
- return <main className="tools"><nav><a href="/admin">Продукти</a><a href="/admin/audit">История</a></nav><h1>Искания за лични данни</h1>{!ready?<p>Зареждане…</p>:!token?<p>Влезте през <a href="/admin">администрацията</a>.</p>:role!=='admin'?<p>Необходими са администраторски права.</p>:<section className="panel"><p>Използвайте след проверка на самоличността и основанието на искането. Обхватът е запитванията по имейл; анонимните настройки за бисквитки не са свързани с имейл.</p><label>Имейл на заявителя<input type="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label><button disabled={busy||!email} onClick={()=>void run('export')}>Експортирай запитванията</button><h2>Заличаване</h2><p>Премахва името, имейла, телефона, фирмата, материала и свободната бележка от съответните запитвания. Действието не може да се отмени от сайта. Преди него проверете дали няма приложимо задължение за запазване.</p><label>За потвърждение напишете ИЗТРИЙ<input value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label><button disabled={busy||!email||confirmation!=='ИЗТРИЙ'} onClick={()=>void run('erase')}>Заличи личните данни</button></section>}{message&&<p role="status">{message}</p>}</main>;}
+// Лични данни: GDPR export and erasure of enquiries by e-mail (administrators only).
+import { useState } from "react";
+import { useAdmin } from "../_lib/admin";
+import { useTitle } from "../_lib/ui";
+
+export default function Privacy() {
+  useTitle("Лични данни");
+  const { api, role, toast, confirm } = useAdmin();
+  const [email, setEmail] = useState(""), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  async function run(action: "export" | "erase") {
+    if (busy || !valid) return;
+    setBusy(true); setMessage("");
+    try {
+      const data = await api<{ quotes?: unknown[]; erased?: number }>("/api/admin/privacy", { method: "POST", body: JSON.stringify({ email: email.trim(), action, confirm: action === "erase" ? "ERASE" : undefined }) });
+      if (action === "export") {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), link = document.createElement("a");
+        link.href = url; link.download = "personal-data-export.json"; link.click(); URL.revokeObjectURL(url);
+        setMessage(`Изтеглен е файл с ${data.quotes?.length ?? 0} запитвания.`);
+      } else { setMessage(`Личните данни са заличени в ${data.erased ?? 0} запитвания.`); toast("Данните са заличени"); }
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Действието не е изпълнено."); }
+    finally { setBusy(false); }
+  }
+  if (role !== "admin") return <div className="view"><div className="title-row"><div><h1>Лични данни</h1><p>Необходими са администраторски права.</p></div></div></div>;
+  return <div className="view">
+    <div className="title-row"><div><h1>Лични данни</h1><p>Искания по GDPR. Използвайте ги след проверка на самоличността и основанието на искането.</p></div></div>
+    <div className="narrow">
+      <div className="field mb"><label htmlFor="pd-email">Имейл на заявителя</label><input id="pd-email" className="input" type="email" maxLength={254} value={email} onChange={e => { setEmail(e.target.value); setMessage(""); }} /><span className="hint">Обхватът е запитванията с този имейл. Анонимните настройки за бисквитки не са свързани с имейл.</span></div>
+      <div className="grid g-1-1">
+        <section className="card"><div className="card-head"><h2>Експорт</h2></div><div className="card-body form-grid">
+          <p className="muted m0">Изтегля всички запитвания с този имейл като JSON файл, който да изпратите на заявителя.</p>
+          <button className="btn" disabled={busy || !valid} onClick={() => void run("export")}>Изтегли данните</button>
+        </div></section>
+        <section className="card"><div className="card-head"><h2>Заличаване</h2></div><div className="card-body form-grid">
+          <p className="muted m0">Премахва име, имейл, телефон, фирма, материал и бележки. Размерите и количествата остават за статистиката. Не може да се отмени.</p>
+          <button className="btn danger-outline" disabled={busy || !valid} onClick={() => confirm({ title: "Да изтрия ли личните данни?", text: `Всички запитвания от ${email.trim()} ще загубят името, имейла, телефона, фирмата и бележките си. Действието не може да се отмени.`, ok: "Заличи", danger: true, onOk: () => void run("erase") })}>Заличи личните данни…</button>
+        </div></section>
+      </div>
+      {message && <p className="form-note mt" role="status">{message}</p>}
+    </div>
+  </div>;
+}

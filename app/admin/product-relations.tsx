@@ -1,64 +1,42 @@
 "use client";
-import {useEffect,useState} from "react";
+import { useEffect, useState } from "react";
+import { useAdmin } from "./_lib/admin";
+import { Icon } from "./_lib/ui";
 
-type Choice={id:string;nameBg:string;sku:string;status:string};
-export function ProductRelations({id,token}:{id:string;token:string}) {
-  const [ids,setIds]=useState<string[]|null>(null);
-  const [choices,setChoices]=useState<Record<string,Choice>>({});
-  const [candidates,setCandidates]=useState<Choice[]>([]);
-  const [q,setQ]=useState("");
-  const [message,setMessage]=useState("");
-  const [busy,setBusy]=useState(false);
-  useEffect(()=>{
-    const controller=new AbortController();
-    const timer=setTimeout(async()=>{
+type Choice = { id: string; nameBg: string; sku: string; status: string };
+// Up to four hand-picked related products, in order. The product page saves them with the rest of the form.
+export function ProductRelations({ id, ids, onLoad, onChange }: { id: string; ids: string[] | null; onLoad: (ids: string[]) => void; onChange: (ids: string[]) => void }) {
+  const { api } = useAdmin();
+  const [choices, setChoices] = useState<Record<string, Choice>>({}), [candidates, setCandidates] = useState<Choice[]>([]), [q, setQ] = useState(""), [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
       try {
-        const response=await fetch(`/api/admin/catalog/${id}/related?q=${encodeURIComponent(q)}`,{headers:{Authorization:`Bearer ${token}`},signal:controller.signal,cache:"no-store"});
-        const data=await response.json();
-        if(!response.ok)throw Error(data.error||"Неуспешно зареждане.");
-        setIds(current=>current??data.ids);
-        setCandidates(data.candidates);
-        setChoices(current=>({...current,...Object.fromEntries([...data.selected,...data.candidates].map((p:Choice)=>[p.id,p]))}));
-      } catch(error) {if(!controller.signal.aborted)setMessage(error instanceof Error?error.message:"Неуспешно зареждане.");}
-    },200);
-    return ()=>{clearTimeout(timer);controller.abort();};
-  },[id,token,q]);
-  function toggle(value:string) {
-    setIds(current=>current?.includes(value)?current.filter(x=>x!==value):current && current.length<4?[...current,value]:current);
-    setMessage("");
-  }
-  function move(index:number,delta:number) {
-    if(!ids)return;
-    const next=[...ids];[next[index],next[index+delta]]=[next[index+delta],next[index]];setIds(next);setMessage("");
-  }
-  async function save() {
-    if(!ids||busy)return;
-    setBusy(true);setMessage("");
-    try {
-      const response=await fetch(`/api/admin/catalog/${id}/related`,{method:"PUT",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({ids})});
-      const data=await response.json();if(!response.ok)throw Error(data.error||"Промените не са запазени.");
-      setMessage("Свързаните продукти са запазени.");
-    } catch(error) {setMessage(error instanceof Error?error.message:"Промените не са запазени.");}
-    finally{setBusy(false);}
-  }
-  return <section style={{borderTop:"1px solid #d9e2de",marginTop:24,paddingTop:24}}>
-    <h3>Свързани продукти</h3>
-    <p className="muted">Изберете до 4 активни продукта. Те се показват първи, в зададения ред. Свободните места се допълват автоматично с продукти от същата категория, след това с други предложения от каталога.</p>
-    {!!ids?.length && <ol>{ids.map((value,index)=><li key={value} style={{marginBottom:12}}>
-      <span>{choices[value]?.nameBg??value} · {choices[value]?.sku}{choices[value]?.status!=="ACTIVE" && " — неактивен, премахнете от избора"}</span>
-      <div className="toolbar" style={{justifyContent:"flex-start",marginTop:6}}>
-        <button type="button" className="secondary" disabled={busy||index===0} onClick={()=>move(index,-1)} aria-label={`Премести нагоре: ${choices[value]?.nameBg??value}`}>↑</button>
-        <button type="button" className="secondary" disabled={busy||index===ids.length-1} onClick={()=>move(index,1)} aria-label={`Премести надолу: ${choices[value]?.nameBg??value}`}>↓</button>
-        <button type="button" className="secondary" disabled={busy} onClick={()=>toggle(value)}>Премахни</button>
-      </div>
-    </li>)}</ol>}
-    <label>Търси свързан продукт по име или SKU<input value={q} maxLength={100} onChange={event=>setQ(event.target.value)}/></label>
-    <div style={{maxHeight:280,overflowY:"auto"}}>{candidates.map(p=><label key={p.id} style={{display:"flex",alignItems:"center",gap:10,fontWeight:400}}>
-      <input type="checkbox" style={{width:"auto"}} checked={ids?.includes(p.id)??false} disabled={busy||!ids||ids.length>=4&&!ids.includes(p.id)} onChange={()=>toggle(p.id)}/>{p.nameBg} · {p.sku}
-    </label>)}</div>
-    {ids && !candidates.length && <p className="muted">Няма подходящи активни продукти по това търсене.</p>}
-    <p className="muted">Избрани: {ids?.length??0} / 4. Без ръчен избор се използват автоматичните предложения.</p>
-    <button type="button" disabled={!ids||busy} onClick={()=>void save()}>{busy?"Запазване…":"Запази свързаните продукти"}</button>
-    {message && <p role="status">{message}</p>}
-  </section>;
+        const data = await api<{ ids: string[]; selected: Choice[]; candidates: Choice[] }>(`/api/admin/catalog/${id}/related?q=${encodeURIComponent(q)}`, { signal: controller.signal });
+        if (ids === null) onLoad(data.ids);
+        setCandidates(data.candidates); setError("");
+        setChoices(current => ({ ...current, ...Object.fromEntries([...data.selected, ...data.candidates].map(p => [p.id, p])) }));
+      } catch (e) { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Предложенията не се заредиха."); }
+    }, 200);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [id, q, api]);
+  if (ids === null) return <p className="muted">{error || "Зареждане…"}</p>;
+  const move = (i: number, d: number) => { const next = [...ids]; [next[i], next[i + d]] = [next[i + d], next[i]]; onChange(next); };
+  const toggle = (value: string) => onChange(ids.includes(value) ? ids.filter(x => x !== value) : ids.length < 4 ? [...ids, value] : ids);
+  const open = candidates.filter(c => !ids.includes(c.id));
+  return <div className="related">
+    {ids.map((value, i) => <div className="rel" key={value}>
+      <span className="rel-pos num">{i + 1}</span>
+      <div className="min0"><b>{choices[value]?.nameBg ?? value}</b><small>{choices[value]?.sku}{choices[value] && choices[value].status !== "ACTIVE" && <span className="missing"> · неактивен, махнете го</span>}</small></div>
+      <button type="button" className="icon-btn" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Нагоре: ${choices[value]?.nameBg ?? value}`}><Icon name="up" /></button>
+      <button type="button" className="icon-btn" disabled={i === ids.length - 1} onClick={() => move(i, 1)} aria-label={`Надолу: ${choices[value]?.nameBg ?? value}`}><Icon name="down" /></button>
+      <button type="button" className="icon-btn" onClick={() => toggle(value)} aria-label={`Махни ${choices[value]?.nameBg ?? value}`}><Icon name="close" /></button>
+    </div>)}
+    {ids.length < 4 && <>
+      <input className="input small" value={q} maxLength={100} onChange={e => setQ(e.target.value)} placeholder="Добавете продукт по име или SKU" aria-label="Търсене на свързан продукт" />
+      {q.trim() !== "" && <div className="pick-list">{open.length ? open.slice(0, 8).map(c => <button type="button" key={c.id} onClick={() => { toggle(c.id); setQ(""); }}><Icon name="plus" />{c.nameBg}<small>{c.sku}</small></button>) : <p className="muted">Няма активни продукти по това търсене.</p>}</div>}
+    </>}
+    <p className="hint">Показват се първи, в този ред. Свободните места се допълват автоматично от същата категория.</p>
+    {error && <p className="form-note" role="status">{error}</p>}
+  </div>;
 }

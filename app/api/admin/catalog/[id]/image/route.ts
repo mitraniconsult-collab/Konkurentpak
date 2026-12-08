@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 import { NextResponse } from "next/server";
 import { authorizeAdmin } from "../../../../../../lib/admin-auth";
 import { prisma } from "../../../../../../lib/prisma";
-import { coverMaxBytes, coverStoredMaxBytes, sniffCover, validCoverId } from "../../../../../../lib/product-media";
+import { validCoverId } from "../../../../../../lib/product-media";
+import { readProductPhoto } from "../../../../../../lib/product-upload";
 import { coverResponse } from "../../../../../../lib/product-media-store";
 
 export const runtime = "nodejs";
@@ -26,30 +26,9 @@ export async function PUT(request:Request,{params}:Context) {
   const user=await authorizeAdmin(request);if (!user) return denied();
   const {id} = await params;
   if (!validCoverId(id)) return missing();
-  if (!request.body || Number(request.headers.get("content-length")||0) > coverMaxBytes) {
-    return reply("Снимката трябва да е до 2 MB.",413);
-  }
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let length = 0;
-  try {
-    for (;;) {
-      const {done,value} = await reader.read();
-      if (done) break;
-      length += value.length;
-      if (length > coverMaxBytes) { await reader.cancel(); return reply("Снимката трябва да е до 2 MB.",413); }
-      chunks.push(value);
-    }
-  } catch { return reply("Файлът не беше получен изцяло.",400); }
-  const bytes = Buffer.concat(chunks,length), type = sniffCover(bytes);
-  if (!type || type !== request.headers.get("content-type")) return reply("Използвайте JPG, PNG или WebP.",415);
-  let clean: Uint8Array<ArrayBuffer>;
-  try {
-    clean = Uint8Array.from(await sharp(bytes, {failOn:"error",limitInputPixels:20_000_000})
-      .autoOrient().resize({width:1600,height:1600,fit:"inside",withoutEnlargement:true})
-      .webp({quality:82}).toBuffer());
-    if (clean.length > coverStoredMaxBytes) return reply("Обработената снимка е твърде голяма.",413);
-  } catch { return reply("Файлът не е четима снимка или има прекалено големи размери.",415); }
+  const upload = await readProductPhoto(request);
+  if (!upload.ok) return reply(upload.error, upload.status);
+  const clean = upload.data;
   try {
     const saved = await prisma.$transaction(async tx => {
       // Lock the product before replacing its single cover; both writes commit together.
@@ -62,4 +41,28 @@ export async function PUT(request:Request,{params}:Context) {
     if (!saved) return missing();
     return NextResponse.json({saved:true},{headers:{"Cache-Control":"no-store"}});
   } catch { return reply("Не получихме потвърждение за запазване. Презаредете продукта.",503); }
+}
+
+// Removing the cover promotes the first gallery photo, so a product with photos always has a cover.
+export async function DELETE(request:Request,{params}:Context) {
+  const user=await authorizeAdmin(request);if (!user) return denied();
+  const {id} = await params;
+  if (!validCoverId(id)) return missing();
+  try {
+    const result = await prisma.$transaction(async tx => {
+      const locked = await tx.product.updateMany({where:{id},data:{coverImageKey:null}});
+      if (!locked.count) return 404;
+      const cover = await tx.productCover.findUnique({where:{productId:id},select:{productId:true}});
+      if (!cover) return 404;
+      const next = await tx.productImage.findFirst({where:{productId:id},orderBy:[{position:"asc"},{id:"asc"}],select:{id:true,data:true}});
+      if (next) {
+        await tx.productCover.update({where:{productId:id},data:{data:next.data}});
+        await tx.productImage.delete({where:{id:next.id}});
+        await tx.product.update({where:{id},data:{coverImageKey:randomUUID()}});
+      } else await tx.productCover.delete({where:{productId:id}});
+      await tx.auditEvent.create({data:{actorId:user.id,action:"product.cover.remove",targetId:id}});
+      return 200;
+    });
+    return result === 200 ? NextResponse.json({removed:true},{headers:{"Cache-Control":"no-store"}}) : missing();
+  } catch { return reply("Снимката не е премахната. Презаредете продукта.",503); }
 }

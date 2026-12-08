@@ -1,5 +1,6 @@
 // Shapes returned by /api/admin/*, plus the formatting every admin screen shares.
 import type { QuoteStatusValue } from "../../../lib/quote-status";
+import type { DeliveryMethodValue, OrderStatusValue, PaymentMethodValue } from "../../../lib/orders";
 
 export type Role = "admin" | "editor" | "";
 export type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
@@ -13,6 +14,12 @@ export type Quote = {
   id: string; customerName: string; email: string; phone: string | null; company: string | null; lengthMm: number; widthMm: number; heightMm: number;
   quantity: number; material: string | null; notes: string | null; status: QuoteStatusValue; createdAt: string;
 };
+export type OrderLine = { id: string; productId: string; sku: string; name: string; unitCents: number; quantity: number };
+export type Order = {
+  id: string; number: number; status: OrderStatusValue; locale: string; customerName: string; email: string; phone: string; companyName: string | null; companyEik: string | null; companyVat: string | null;
+  deliveryMethod: DeliveryMethodValue; city: string | null; address: string | null; paymentMethod: PaymentMethodValue; paidAt: string | null; notes: string | null;
+  subtotalCents: number; vatCents: number; totalCents: number; createdAt: string; lines: OrderLine[];
+};
 export type ChatSummary = { id: string; locale: string; status: string; needsReply: boolean; updatedAt: string; messages: { body: string; author: string }[] };
 export type ChatMessage = { id: string; clientId?: string; author: string; body: string; createdAt: string };
 export type AuditEvent = { id: string; actorId: string; action: string; targetId: string; createdAt: string };
@@ -21,6 +28,7 @@ export type Stats = { sessions: number; types: { type: string; _count: { _all: n
 
 export const productStatusLabel: Record<ProductStatus, string> = { ACTIVE: "Активен", DRAFT: "Чернова", ARCHIVED: "Архивиран" };
 export const quoteStatusLabel: Record<QuoteStatusValue, string> = { NEW: "Ново", REVIEWING: "В работа", QUOTED: "Изпратена оферта", ACCEPTED: "Прието", DECLINED: "Отказано" };
+export const orderNo = (o: { number: number }) => `№ ${o.number}`;
 export const roleLabel = (role: Role) => role === "admin" ? "Администратор" : role === "editor" ? "Редактор" : "Без достъп";
 
 const LATE_HOURS = 24;

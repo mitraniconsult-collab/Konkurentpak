@@ -6,6 +6,7 @@ import { productBySlug, productGallery, relatedProducts } from "../../../../lib/
 import { indexable, localizedName, productStructuredData, safeJsonLd, siteOrigin, validLocale } from "../../../../lib/catalog-seo";
 import { coverSrc, gallerySrc } from "../../../../lib/product-media";
 import { catalogCopy } from "../../../../lib/catalog-copy";
+import { AddToCart } from "../../../cart-client";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -42,7 +43,8 @@ export default async function ProductPage({params}:Props) {
       {photos.length > 1 ? <PhotoGallery photos={photos} name={name} locale={locale}/> : (product.coverImageKey || sourceRange(product)) ? <img className="catalog-cover product-cover" src={coverSrc(product) || sourceRange(product)!.images[0].src} alt={name} fetchPriority="high"/> : <div className="product-art" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="3"><path d="M10 35 60 10 110 35 110 90 60 115 10 90Z M10 35 60 60 110 35 M60 60V115 M35 22 85 47"/></svg></div>}
       <div><h1>{name}</h1><p className="price">{product.priceCents > 0 ? new Intl.NumberFormat(locale === "bg" ? "bg-BG" : "en-IE",{style:"currency",currency:product.currency}).format(product.priceCents/100) : t.quote}</p>{product.priceCents > 0 && <p className="muted">{t.vat}</p>}
         <dl><div><dt>SKU</dt><dd>{product.sku}</dd></div><div><dt>{t.category}</dt><dd>{category}</dd></div><div><dt>{locale === "bg" ? "Наличност" : "Availability"}</dt><dd>{madeToOrder(product) ? (locale === "bg" ? "Изработка по заявка" : "Made to order") : product.stock > 0 ? `${t.available}: ${product.stock} ${t.units}` : t.unavailable}</dd></div>{([['material',locale==='bg'?'Материал':'Material'],['flute',locale==='bg'?'Вълна':'Flute'],['colour',locale==='bg'?'Цвят':'Colour']] as const).map(([key,label])=>product[key]&&<div key={key}><dt>{label}</dt><dd>{attributeLabels[locale][product[key] as keyof typeof attributeLabels.bg]??product[key]}</dd></div>)}{([['lengthMm',locale==='bg'?'Дължина':'Length'],['widthMm',locale==='bg'?'Ширина':'Width'],['heightMm',locale==='bg'?'Височина':'Height']] as const).map(([key,label])=>product[key]&&<div key={key}><dt>{label}</dt><dd>{product[key]} mm</dd></div>)}</dl>
-        <a className="button" href={`/?lang=${locale}&quote=${encodeURIComponent(product.slug)}`}>{t.enquiry}</a><p className="muted">{t.contact}</p>
+        {product.priceCents > 0 && product.stock > 0 && <AddToCart productId={product.id} stock={product.stock} locale={locale}/>}
+        <a className={`button ${product.priceCents > 0 && product.stock > 0 ? "secondary" : ""}`} href={`/?lang=${locale}&quote=${encodeURIComponent(product.slug)}`}>{t.enquiry}</a><p className="muted">{t.contact}</p>
       </div>
     </section>
     {description && <section style={{marginTop:40}}><h2>{t.description}</h2><p className="description">{description}</p></section>}

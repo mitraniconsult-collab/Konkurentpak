@@ -2,7 +2,8 @@
 // Табло: who is waiting for an answer, what in the catalogue is unfinished, how the site is visited.
 import { AdminLink, useAdmin } from "./_lib/admin";
 import { describeAudit, useData } from "./_lib/data";
-import { ago, int, isLate, lateHours, waited, weekStart, type AuditEvent, type ChatSummary, type ContentPage, type Product, type Quote, type Stats } from "./_lib/model";
+import { ago, eur, int, isLate, lateHours, orderNo, waited, weekStart, type AuditEvent, type ChatSummary, type ContentPage, type Order, type Product, type Quote, type Stats } from "./_lib/model";
+import { orderLabels } from "../../lib/orders";
 import { BarList, BoxFigure, commonScale, Failed, Icon, LineChart, Loading, QuotePill, useTitle } from "./_lib/ui";
 
 const pageName = (path: string, products: Product[]) => path === "/" ? "Начална страница" : path === "/bg/products" ? "Каталог" : path === "/en/products" ? "Каталог (EN)"
@@ -12,17 +13,19 @@ export default function Overview() {
   useTitle("Табло");
   const { api, role, userId, email } = useAdmin();
   const { data, error, loading, reload } = useData(async () => {
-    const [quotes, chats, catalog, stats, pages, audit] = await Promise.all([
+    const [orders, quotes, chats, catalog, stats, pages, audit] = await Promise.all([
+      api<{ orders: Order[] }>("/api/admin/orders").catch(() => ({ orders: [] as Order[] })), // until db/orders.sql is applied
       api<{ quotes: Quote[] }>("/api/admin/quotes"), api<{ conversations: ChatSummary[] }>("/api/admin/chat?status=OPEN"),
       api<{ products: Product[] }>("/api/admin/catalog"), api<Stats>("/api/admin/analytics?days=30&path=/"),
       api<{ pages: ContentPage[] }>("/api/admin/pages"), role === "admin" ? api<{ events: AuditEvent[] }>("/api/admin/audit") : Promise.resolve({ events: [] }),
     ]);
-    return { quotes: quotes.quotes, chats: chats.conversations, products: catalog.products, stats, pages: pages.pages, audit: audit.events };
+    return { orders: orders.orders, quotes: quotes.quotes, chats: chats.conversations, products: catalog.products, stats, pages: pages.pages, audit: audit.events };
   }, [api, role]);
 
   if (!data) return <div className="view"><div className="title-row"><div><h1>Табло</h1></div></div>{error ? <Failed text={error} retry={reload} /> : <Loading rows={6} />}</div>;
-  const { quotes, chats, products, stats, pages, audit } = data;
+  const { orders, quotes, chats, products, stats, pages, audit } = data;
   const waiting = [
+    ...orders.filter(o => o.status === "NEW").map(o => ({ kind: "order" as const, at: o.createdAt, o })),
     ...quotes.filter(q => q.status === "NEW").map(q => ({ kind: "quote" as const, at: q.createdAt, q })),
     ...chats.filter(c => c.needsReply).map(c => ({ kind: "chat" as const, at: c.updatedAt, c })),
   ].sort((a, b) => +new Date(a.at) - +new Date(b.at));
@@ -50,7 +53,7 @@ export default function Overview() {
       <div><h1>Табло</h1><p>{waiting.length ? <>{waiting.length} {waiting.length === 1 ? "чака" : "чакат"} отговор от екипа{late > 0 && <> · <span className="finding">{late === 1 ? "едно чака" : `${late} чакат`} над {lateHours} ч</span></>}</> : "Никой не чака отговор. Добра работа."}</p></div>
       <div className="actions">
         <AdminLink className="btn" href="/admin/products/new"><Icon name="plus" />Нов продукт</AdminLink>
-        {oldest && <AdminLink className="btn primary" href={oldest.kind === "quote" ? `/admin/quotes/${oldest.q.id}` : `/admin/chat/${oldest.c.id}`}>Отговори на най-старото</AdminLink>}
+        {oldest && <AdminLink className="btn primary" href={oldest.kind === "order" ? `/admin/orders/${oldest.o.id}` : oldest.kind === "quote" ? `/admin/quotes/${oldest.q.id}` : `/admin/chat/${oldest.c.id}`}>Отговори на най-старото</AdminLink>}
       </div>
     </div>
     {error && <Failed text={`Последното обновяване не успя: ${error}`} retry={reload} />}
@@ -64,7 +67,14 @@ export default function Overview() {
     <div className="grid g-2-1 mb stretch">
       <section className="card">
         <div className="card-head"><h2>Чакат отговор</h2><div className="meta">най-старите първи</div></div>
-        <div className="card-body tight">{waiting.length ? waiting.slice(0, 6).map(w => w.kind === "quote"
+        <div className="card-body tight">{waiting.length ? waiting.slice(0, 6).map(w => w.kind === "order"
+          ? <div className="queue-row" key={w.o.id}>
+              <div className="box-slot"><span className="order-glyph num">{w.o.number}</span></div>
+              <div className="who"><AdminLink className="row-link" href={`/admin/orders/${w.o.id}`}><b>{w.o.companyName || w.o.customerName}</b></AdminLink><small>Поръчка {orderNo(w.o)} · <span className="num">{eur(w.o.totalCents)}</span> · {orderLabels.bg.delivery[w.o.deliveryMethod]}</small></div>
+              <div className={`wait ${isLate(w.at) ? "late" : ""}`}><b className="num">{waited(w.at)}</b>чака</div>
+              <div className="act"><AdminLink className="btn small" href={`/admin/orders/${w.o.id}`}>Прегледай</AdminLink></div>
+            </div>
+          : w.kind === "quote"
           ? <div className="queue-row" key={w.q.id}>
               <div className="box-slot"><BoxFigure l={w.q.lengthMm} w={w.q.widthMm} h={w.q.heightMm} scale={scale} /></div>
               <div className="who"><AdminLink className="row-link" href={`/admin/quotes/${w.q.id}`}><b>{w.q.company || w.q.customerName}</b></AdminLink><small>Запитване · {int(w.q.lengthMm)} × {int(w.q.widthMm)} × {int(w.q.heightMm)} мм · <span className="num">{int(w.q.quantity)}</span> бр.</small></div>
@@ -77,7 +87,7 @@ export default function Overview() {
               <div className={`wait ${isLate(w.at) ? "late" : ""}`}><b className="num">{waited(w.at)}</b>чака</div>
               <div className="act"><AdminLink className="btn small" href={`/admin/chat/${w.c.id}`}>Отговори</AdminLink></div>
             </div>)
-          : <p className="empty-line">Няма нови запитвания и разговори без отговор. Новите се появяват тук автоматично.</p>}
+          : <p className="empty-line">Няма нови поръчки, запитвания и разговори без отговор. Новите се появяват тук автоматично.</p>}
           {waiting.length > 6 && <div className="card-foot"><AdminLink className="link" href="/admin/quotes">Още {waiting.length - 6}</AdminLink></div>}
           {waiting.length < 4 && recent.length > 0 && <>
             <h3 className="list-sub">Наскоро обработени</h3>
@@ -111,7 +121,7 @@ export default function Overview() {
       <section className="card">
         <div className="card-head"><h2>{role === "admin" ? "Последни действия" : "Наскоро променени продукти"}</h2><div className="meta">{role === "admin" ? <AdminLink className="link" href="/admin/audit">История</AdminLink> : <AdminLink className="link" href="/admin/products">Продукти</AdminLink>}</div></div>
         <div className="card-body tight">{role === "admin"
-          ? (audit.length ? audit.slice(0, 4).map(e => { const a = describeAudit(e, userId, { products, quotes, pages }, email); return <div className="activity" key={e.id}><span className="avatar sm">{a.badge}</span><p><b>{a.who}</b> {a.what} <span className="muted">{a.target}</span></p><small>{ago(e.createdAt)}</small></div>; }) : <p className="empty-line">Още няма записани действия.</p>)
+          ? (audit.length ? audit.slice(0, 4).map(e => { const a = describeAudit(e, userId, { products, quotes, pages, orders }, email); return <div className="activity" key={e.id}><span className="avatar sm">{a.badge}</span><p><b>{a.who}</b> {a.what} <span className="muted">{a.target}</span></p><small>{ago(e.createdAt)}</small></div>; }) : <p className="empty-line">Още няма записани действия.</p>)
           : [...products].sort((a, b) => +new Date(b.updatedAt ?? 0) - +new Date(a.updatedAt ?? 0)).slice(0, 4).map(p => <AdminLink className="todo" key={p.id} href={`/admin/products/${p.id}`}><div><b>{p.nameBg}</b><small>{p.sku}</small></div><small>{p.updatedAt ? ago(p.updatedAt) : ""}</small></AdminLink>)}
         </div>
       </section>

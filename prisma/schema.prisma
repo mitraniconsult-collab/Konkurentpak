@@ -19,6 +19,25 @@ enum QuoteStatus {
   DECLINED
 }
 
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH_ON_DELIVERY
+  CARD
+}
+enum DeliveryMethod {
+  ECONT_OFFICE
+  SPEEDY_OFFICE
+  ADDRESS
+  PICKUP
+}
+
 model Category {
   id String @id @default(cuid())
   slug String @unique
@@ -169,4 +188,46 @@ model AnalyticsEvent {
   createdAt DateTime @default(now())
   @@index([createdAt])
   @@index([path,type,createdAt])
+}
+
+// An order placed in the shop. Lines keep the name and price at the time of ordering.
+model Order {
+  id String @id @default(cuid())
+  number Int @unique @default(autoincrement())
+  clientId String @unique
+  status OrderStatus @default(NEW)
+  locale String @default("bg")
+  customerName String
+  email String
+  phone String
+  companyName String?
+  companyEik String?
+  companyVat String?
+  deliveryMethod DeliveryMethod
+  city String?
+  address String?
+  paymentMethod PaymentMethod
+  paidAt DateTime?
+  notes String?
+  subtotalCents Int
+  vatCents Int
+  totalCents Int
+  currency String @default("EUR")
+  lines OrderLine[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status,createdAt])
+  @@index([email])
+}
+
+model OrderLine {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields:[orderId],references:[id],onDelete:Cascade)
+  productId String
+  sku String
+  name String
+  unitCents Int
+  quantity Int
+  @@index([orderId])
 }

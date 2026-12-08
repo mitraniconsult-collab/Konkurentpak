@@ -26,6 +26,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const nav: NavItem[] = [
     { href: "/admin", label: "Табло", icon: "home" },
     { group: "Клиенти" },
+    { href: "/admin/orders", label: "Поръчки", icon: "cart", count: admin.counts.orders },
     { href: "/admin/quotes", label: "Запитвания", icon: "enquiry", count: admin.counts.quotes },
     { href: "/admin/chat", label: "Чат", icon: "chat", count: admin.counts.chats },
     { group: "Каталог" },
@@ -64,7 +65,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <button className="search" aria-label="Търсене и команди (Ctrl K)" onClick={() => setPalette(true)}><Icon name="search" /><span className="placeholder">Търсете продукт, запитване или действие</span><span className="kbd">{typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</span></button>
       <div className="top-actions">
         <a className="store-link" href="/" target="_blank" rel="noopener"><Icon name="external" /><span>Магазинът</span></a>
-        <AdminLink className="icon-btn" href="/admin" aria-label={`Известия: ${admin.counts.quotes + admin.counts.chats} чакат отговор`}><Icon name="bell" />{admin.counts.quotes + admin.counts.chats > 0 && <span className="dot" />}</AdminLink>
+        <AdminLink className="icon-btn" href="/admin" aria-label={`Известия: ${admin.counts.orders + admin.counts.quotes + admin.counts.chats} чакат отговор`}><Icon name="bell" />{admin.counts.orders + admin.counts.quotes + admin.counts.chats > 0 && <span className="dot" />}</AdminLink>
       </div>
     </header>
     <main className="sheet" id="sheet">{children}</main>

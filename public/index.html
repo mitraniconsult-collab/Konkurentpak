@@ -282,7 +282,7 @@
     .count { --n: var(--to); }
   }
 </style>
-<style>#fWave,#fColor,#fLen,#fStock,#fPriced{display:none!important}fieldset:has(#fLen),fieldset:has(#fStock){display:none!important}#cartBtn{display:none!important}</style>
+<style>#fWave,#fColor,#fLen,#fStock,#fPriced{display:none!important}fieldset:has(#fLen),fieldset:has(#fStock){display:none!important}</style>
 <link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/consent.css"><link rel="stylesheet" href="/engagement.css">
 </head>
 <body>
@@ -796,7 +796,8 @@ const I18N = {
   const sumRow = (k, v, big) => `<div class="flex justify-between ${big ? 't-name pt-2' : 'note'}" ${big ? 'style="font-size:17px;color:var(--ink)"' : ''}><span>${esc(t(k))}</span><span class="num">${v}</span></div>`;
   function renderCart() {
     const L = lines(), T = totals(), n = L.reduce((s, l) => s + l.q, 0);
-    $('#bagN').textContent = n; $('#cartTotal').textContent = n ? money(T.total) : '';
+    // The real cart lives on /bg/cart; this button only shows how many items it holds.
+    $('#bagN').textContent = Object.values(store.get('kp_cart', {})).reduce((s, q) => s + (Number.isSafeInteger(q) && q > 0 ? q : 0), 0); $('#cartTotal').textContent = '';
     $('#cartItems').innerHTML = L.length ? L.map(({ p, q, u }) => `
       <div class="cart-item grid grid-cols-[72px_1fr] gap-4 py-4 border-b" style="border-color:var(--line)">
         <div class="ph" style="aspect-ratio:1">${art(p)}</div>
@@ -811,7 +812,7 @@ const I18N = {
       `<button class="btn w-full mt-3" type="button" id="goCheckout">${esc(t('toCheckout'))}</button><p class="pt-1"><span class="t-label tag--sample">${esc(t('sample'))}</span></p>` : '';
     if ($('#coDlg').open && $('#coDone').hidden) renderCheckoutSummary();
   }
-  $('#cartBtn').addEventListener('click', () => $('#cartDlg').showModal());
+  $('#cartBtn').addEventListener('click', () => { location.href = `/${lang}/cart`; });
 
   /* ---------- product page ---------- */
   let cur = null;

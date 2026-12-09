@@ -1,5 +1,5 @@
 module.exports = {
-  content: ['./public/index.html'],
+  content: ['./app/_home/**/*.tsx'],
   theme: { extend: { fontFamily: { sans: ['Archivo', 'Onest', 'sans-serif'] } } },
   plugins: [],
 };

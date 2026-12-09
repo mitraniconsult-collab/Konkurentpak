@@ -40,7 +40,7 @@ export default async function OrderStatusPage({ params }: Props) {
   const steps = (pickup ? t.pickupSteps : t.steps).map((label, i) => ({ label, at: [o.createdAt, o.confirmedAt, pickup ? o.readyAt : o.shippedAt, o.completedAt][i] }));
   const now = o.status === "CANCELLED" ? t.now.CANCELLED : o.status === "COMPLETED" ? (pickup ? t.now.PICKED : t.now.COMPLETED) : o.status === "SHIPPED" ? t.now.SHIPPED : pickup && o.readyAt ? t.now.READY : t.now[o.status];
   return <PublicShell locale={locale}>
-    <nav className="breadcrumbs"><a href={`/?lang=${locale}`}>{t.home}</a><span>/</span><span>{t.order} № {o.number}</span></nav>
+    <nav className="breadcrumbs"><a href={`/${locale}`}>{t.home}</a><span>/</span><span>{t.order} № {o.number}</span></nav>
     <section className="order-status">
       <h1>{t.order} № {o.number}</h1>
       <p className="lead">{now}</p>

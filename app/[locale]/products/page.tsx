@@ -26,7 +26,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
   if (query && process.env.DATABASE_URL) { try { result = await listCatalog(query); } catch { /* Display an unavailable state, never invented catalogue entries. */ } }
   const pageLink = (page: number) => { const next = new URLSearchParams(url); next.set("page", String(page)); return `/${locale}/products?${next}`; };
   return <>
-    <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={`/?lang=${locale}`}>{t.home}</a><span>/</span><span>{t.catalog}</span></nav>
+    <nav className="breadcrumbs" aria-label="Breadcrumb"><a href={`/${locale}`}>{t.home}</a><span>/</span><span>{t.catalog}</span></nav>
     <div className="actions" style={{justifyContent:"space-between"}}><h1>{t.catalog}</h1><a href={`/${locale === "bg" ? "en" : "bg"}/products?${url}`}>{t.lang}</a></div>
     <form className="filters" method="get">
       <label>{t.search}<input name="q" maxLength={100} defaultValue={query?.q ?? ""}/></label>
@@ -43,7 +43,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
     </form>
     {!query ? <p className="empty" role="alert">{t.invalid}</p> : !result ? <p className="empty" role="status">{t.error}</p> : <>
       <p className="muted">{t.results}: {result.total}</p>
-      {!result.products.length ? <div className="empty"><p>{activeFilters ? t.noMatches : t.empty}</p><p>{t.contact}</p><a className="button" href={`/?lang=${locale}#season`}>{t.enquiry}</a></div> : <div className="results">{result.products.map(p=><article key={p.id}>
+      {!result.products.length ? <div className="empty"><p>{activeFilters ? t.noMatches : t.empty}</p><p>{t.contact}</p><a className="button" href={`/${locale}#season`}>{t.enquiry}</a></div> : <div className="results">{result.products.map(p=><article key={p.id}>
         {(p.coverImageKey || sourceRange(p)) && <img className="catalog-cover" src={coverSrc(p) || sourceRange(p)!.images[0].src} alt="" loading="lazy" decoding="async"/>}
         <p className="muted">{localizedName(p.category,locale)} · SKU {p.sku}</p>
         <h2><a href={`/${locale}/products/${p.slug}`}>{localizedName(p,locale)}</a></h2>

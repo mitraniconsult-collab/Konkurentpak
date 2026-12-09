@@ -4,7 +4,7 @@ import { siteOrigin } from "../lib/catalog-seo";
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin=siteOrigin();
-  const entries:MetadataRoute.Sitemap=[{url:origin,changeFrequency:"weekly",priority:1}];
+  const entries:MetadataRoute.Sitemap=["bg","en"].map(locale=>({url:`${origin}/${locale}`,changeFrequency:"weekly" as const,priority:1,alternates:{languages:{bg:`${origin}/bg`,en:`${origin}/en`}}}));
   for(const locale of ["bg","en"]) entries.push({url:`${origin}/${locale}/products`,changeFrequency:"daily",priority:0.8,alternates:{languages:{bg:`${origin}/bg/products`,en:`${origin}/en/products`}}});
   if(!process.env.DATABASE_URL) return entries;
   try {

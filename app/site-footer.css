@@ -1,0 +1,19 @@
+/* The site footer, the same on every public page (from the homepage design). */
+.site-foot{--gut:max(clamp(16px,3.2vw,48px),env(safe-area-inset-left,0px));background:#245253;color:#fff;padding:64px var(--gut) 40px;font-family:'Archivo','Onest',sans-serif;font-size:15px;line-height:1.55}
+.site-foot a{color:inherit;text-decoration:none}.site-foot a:hover{text-decoration:underline}
+.site-foot a:focus-visible,.site-foot button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.site-foot p{margin:0}
+.site-foot .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.site-foot .logo{display:block;height:40px;width:auto;max-width:100%;object-fit:contain}
+.site-foot .lbl{font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.1em;line-height:1.3;opacity:.6;margin-bottom:8px}
+.site-foot .num{font-variant-numeric:tabular-nums}
+.site-foot .links{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:40px;font-size:14px}
+.site-foot .links button{font:inherit;font-size:14px;color:inherit;background:none;border:0;padding:0;cursor:pointer}.site-foot .links button:hover{text-decoration:underline}
+.site-foot .eu{margin-top:40px;padding-top:32px;border-top:1px solid rgba(255,255,255,.18);display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.site-foot .logos{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:12px;background:#fff;border-radius:2px;width:fit-content;max-width:100%}
+.site-foot .logos img{height:35px;width:auto;max-width:100%;object-fit:contain}
+.site-foot .eu p{font-size:13px;opacity:.75;max-width:90ch}
+.site-foot .copy{padding-top:40px;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.5}
+@media(max-width:1279px){.site-foot .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.site-foot .eu{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:639px){.site-foot{padding-top:48px}.site-foot .cols{grid-template-columns:minmax(0,1fr)}}

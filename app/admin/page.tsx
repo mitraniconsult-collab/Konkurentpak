@@ -6,7 +6,7 @@ import { ago, eur, int, isLate, lateHours, orderNo, waited, weekStart, type Audi
 import { orderLabels } from "../../lib/orders";
 import { BarList, BoxFigure, commonScale, Failed, Icon, LineChart, Loading, QuotePill, useTitle } from "./_lib/ui";
 
-const pageName = (path: string, products: Product[]) => path === "/" ? "Начална страница" : path === "/bg/products" ? "Каталог" : path === "/en/products" ? "Каталог (EN)"
+const pageName = (path: string, products: Product[]) => ["/", "/bg"].includes(path) ? "Начална страница" : path === "/en" ? "Начална страница (EN)" : path.endsWith("/cart") ? "Количка" : path === "/bg/products" ? "Каталог" : path === "/en/products" ? "Каталог (EN)"
   : products.find(p => path.endsWith(`/products/${p.slug}`))?.nameBg ?? path;
 
 export default function Overview() {

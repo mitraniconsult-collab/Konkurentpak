@@ -3,7 +3,7 @@
 (()=>{
  'use strict';if(location.pathname.startsWith('/admin'))return;
  const version=3,consent=()=>window.kpConsent,allowed=purpose=>consent()?.version===version&&consent().allows(purpose);
- const lang=()=>location.pathname.startsWith('/en/')?'en':location.pathname.startsWith('/bg/')?'bg':(new URLSearchParams(location.search).get('lang')||document.documentElement.lang)==='en'?'en':'bg';
+ const lang=()=>/^\/en(\/|$)/.test(location.pathname)?'en':/^\/bg(\/|$)/.test(location.pathname)?'bg':(new URLSearchParams(location.search).get('lang')||document.documentElement.lang)==='en'?'en':'bg';
  const texts={bg:{chat:'Чат с екипа',close:'Затвори',hello:'Напишете въпроса си. Отговорът ще се появи в този разговор, когато екипът е наличен. Работно време: понеделник–петък, 9:00–17:00.',privacy:'Не изпращайте пароли или платежни данни. Разговорът се изтрива 30 дни след последното съобщение.',policy:'Поверителност',unavailable:'Чатът временно не е достъпен. Пишете ни на office@konkurentpack.com или се обадете на 02 925 1335.',input:'Вашето съобщение',send:'Изпрати',sending:'Изпращане…',failed:'Няма потвърждение за изпращане. Текстът е запазен; опитайте отново.',closed:'Този разговор е затворен или вече не е достъпен.',newChat:'Нов разговор',visitor:'Вие',staff:'Екип',loading:'Проверяване за отговор…'},en:{chat:'Chat with our team',close:'Close',hello:'Send your question. A reply will appear in this conversation when our team is available. Hours: Monday–Friday, 09:00–17:00.',privacy:'Do not send passwords or payment details. The conversation is deleted 30 days after its last message.',policy:'Privacy',unavailable:'Chat is not available right now. Email office@konkurentpack.com or call +359 2 925 1335.',input:'Your message',send:'Send',sending:'Sending…',failed:'Sending was not confirmed. Your text is preserved; please retry.',closed:'This conversation is closed or no longer available.',newChat:'New conversation',visitor:'You',staff:'Team',loading:'Checking for a reply…'}};
  const t=key=>texts[lang()][key];
  const get=(store,key)=>{try{return JSON.parse(store.getItem(key)||'null');}catch{return null;}};
@@ -15,7 +15,7 @@
  function analyticsSession(){let value=get(sessionStorage,'kp_analytics');if(!value||value.until<Date.now())value={id:crypto.randomUUID()};value.until=Date.now()+30*60000;put(sessionStorage,'kp_analytics',value);return value.id;}
  function track(type,extra={}){
   if(!allowed('analytics'))return;
-  const path=location.pathname;if(!(path==='/'||/^\/(bg|en)\/(products(?:\/[a-z0-9][a-z0-9-]{0,119})?|pages\/(about|contact|privacy|cookies|terms|delivery))$/.test(path)))return;
+  const path=location.pathname;if(!(path==='/'||/^\/(bg|en)(\/(products(\/[a-z0-9][a-z0-9-]{0,119})?|pages\/(about|contact|privacy|cookies|terms|delivery)|cart))?$/.test(path)))return;
   const controller=new AbortController();analyticsControllers.add(controller);
   fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:analyticsSession(),consentId:consent().id(),version,path,locale:lang(),type,...extra}),signal:controller.signal}).catch(()=>{}).finally(()=>analyticsControllers.delete(controller));
  }
@@ -62,6 +62,8 @@
   else{analyticsActive=false;pageview=false;clicks=0;for(const controller of analyticsControllers)controller.abort();analyticsControllers.clear();put(sessionStorage,'kp_analytics',null);}
  }
  window.addEventListener('kp-consent-ready',sync);window.addEventListener('kp-consent-change',sync);window.addEventListener('kp-quote-success',()=>track('quote_sent'));
+ // The shop announces its steps as 'kp-track'; they are sent only with consent, like every other event.
+ window.addEventListener('kp-track',event=>{if(['add_to_cart','checkout_start','order_placed'].includes(event.detail))track(event.detail);});
  document.addEventListener('click',event=>{const target=event.target instanceof Element?event.target:null;if(!target)return;if(target.closest('[data-lang]')){launcher.textContent=t('chat');if(panel){panel.setAttribute('aria-label',t('chat'));panel.querySelector('h2').textContent=t('chat');panel.querySelector('.kp-chat-head button').setAttribute('aria-label',t('close'));panel.querySelectorAll('[data-chat-text]').forEach(p=>{p.firstChild.textContent=t(p.dataset.chatText);});const policy=panel.querySelector('.kp-chat-policy');if(policy){policy.textContent=t('policy');policy.href=`/${lang()}/pages/privacy`;}panel.querySelector('textarea').parentElement.firstChild.textContent=t('input');panel.querySelector('[type=submit]').textContent=t(posting?'sending':'send');panel.querySelector('.kp-chat-reset').textContent=t('newChat');}}if(!allowed('analytics')||target.closest('#consent-panel,#consent-launcher,#kp-chat-panel,#kp-chat-launcher')||target.closest('input,textarea'))return;if(clicks++<30)track('click',{x:Math.min(9,Math.max(0,Math.floor(event.clientX/innerWidth*10))),y:Math.min(9,Math.max(0,Math.floor(event.clientY/innerHeight*10)))});if(target.closest('[data-quote]')||target.closest('a[href*="quote="]'))track('quote_open');});
  window.addEventListener('pagehide',()=>{clearInterval(poll);for(const controller of chatControllers)controller.abort();});
  sync();

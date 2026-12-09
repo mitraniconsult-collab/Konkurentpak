@@ -24,9 +24,25 @@ export function useCart() {
   return cart;
 }
 
-export function CartLink({ locale }: { locale: "bg" | "en" }) {
+// The header's cart button, as on the homepage: a cart icon and how many pieces are in the cart.
+export function CartButton({ locale }: { locale: "bg" | "en" }) {
   const cart = useCart(), n = cart ? Object.values(cart).reduce((s, q) => s + q, 0) : 0;
-  return <a href={`/${locale}/cart`} aria-label={locale === "en" ? `Cart, ${n} items` : `Количка, ${n} бр.`}>{locale === "en" ? "Cart" : "Количка"}{n > 0 && <span className="cart-count">{n > 9999 ? "9999+" : n}</span>}</a>;
+  return <a className="cartbtn" href={`/${locale}/cart`} aria-label={locale === "en" ? `Cart, ${n} items` : `Количка, ${n} бр.`}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" /><circle cx="10" cy="20" r="1.4" /><circle cx="17" cy="20" r="1.4" /></svg>
+    <span className="bag">{n > 9999 ? "9999+" : n}</span>
+  </a>;
+}
+// The header menus are <details>; this closes an open one on a click elsewhere or Escape, and keeps only one open.
+export function HeaderMenus() {
+  useEffect(() => {
+    const menus = () => [...document.querySelectorAll<HTMLDetailsElement>("details.site-menu[open]")];
+    const click = (e: MouseEvent) => menus().forEach(d => { if (!d.contains(e.target as Node)) d.open = false; });
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") menus().forEach(d => { d.open = false; d.querySelector("summary")?.focus(); }); };
+    const focusSearch = (e: Event) => { const d = e.target as HTMLDetailsElement; if (d.matches?.("details.search[open]")) d.querySelector("input")?.focus(); };
+    addEventListener("click", click); addEventListener("keydown", key); document.addEventListener("toggle", focusSearch, true);
+    return () => { removeEventListener("click", click); removeEventListener("keydown", key); document.removeEventListener("toggle", focusSearch, true); };
+  }, []);
+  return null;
 }
 
 export function AddToCart({ productId, stock, locale }: { productId: string; stock: number; locale: "bg" | "en" }) {

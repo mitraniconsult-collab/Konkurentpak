@@ -58,3 +58,11 @@ test('unconfirmed initial chat retries preserve the text, capability and message
 test('loading engagement before consent initializes never clears an existing chat capability',()=>{
  const dom=new JSDOM('<body></body>',{url:'https://preview.example.com/',runScripts:'outside-only',pretendToBeVisual:true});try{dom.window.localStorage.setItem('kp_chat',JSON.stringify({token:'a'.repeat(64),expiresAt:Date.now()+1000}));dom.window.eval(code);assert.ok(dom.window.localStorage.getItem('kp_chat'));}finally{dom.window.close();}
 });
+
+test('the shop steps are recorded on public pages only, never on a buyer\'s private order page',()=>{
+  for(const path of ['/bg','/en','/bg/cart','/en/cart','/bg/products/kp-0201-300']) assert.equal(analyticsPath(path),true,path);
+  for(const path of ['/bg/order/4ebe8c7f21804cc0a41d8caeb782c06b','/en/order/x','/bg/cart/extra','/bgx']) assert.equal(analyticsPath(path),false,path);
+  const base={sessionId:'11111111-1111-4111-8111-111111111111',consentId:'22222222-2222-4222-8222-222222222222',version:3,path:'/bg/cart',locale:'bg'};
+  for(const type of ['add_to_cart','checkout_start','order_placed']) assert.equal(analyticsInput({...base,type}).event.type,type);
+  assert.equal(analyticsInput({...base,type:'order_total'}),null);
+});

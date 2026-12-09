@@ -52,6 +52,7 @@ export function AddToCart({ productId, stock, locale }: { productId: string; sto
     e.preventDefault();
     const q = Math.max(1, Math.min(room, Math.floor(quantity) || 1));
     writeCart({ ...readCart(), [productId]: (readCart()[productId] ?? 0) + q }); setAdded(true);
+    dispatchEvent(new CustomEvent("kp-track", { detail: "add_to_cart" }));
   }
   if (room < 1) return <p className="buy-note">{en ? `All ${stock} available are in your cart.` : `Всички ${stock} бр. в наличност са в количката.`} <a href={`/${locale}/cart`}>{en ? "Go to cart" : "Към количката"}</a></p>;
   return <form className="buy" onSubmit={add}>

@@ -38,7 +38,7 @@ export type ChatSummary = { id: string; locale: string; status: string; needsRep
 export type ChatMessage = { id: string; clientId?: string; author: string; body: string; createdAt: string };
 export type AuditEvent = { id: string; actorId: string; action: string; targetId: string; createdAt: string };
 export type ContentPage = { slug: string; titleBg: string; titleEn: string; bodyBg: string; bodyEn: string; published: boolean; legalReviewRequired: boolean; updatedAt?: string };
-export type Stats = { sessions: number; types: { type: string; _count: { _all: number } }[]; pages: { path: string; _count: { _all: number } }[]; daily: { day: string; views: number }[]; heatmap: { x: number | null; y: number | null; _count: { _all: number } }[] };
+export type Stats = { funnel?: { product: number; added: number; cart: number; checkout: number; placed: number }; orders?: number | null; sessions: number; types: { type: string; _count: { _all: number } }[]; pages: { path: string; _count: { _all: number } }[]; daily: { day: string; views: number }[]; heatmap: { x: number | null; y: number | null; _count: { _all: number } }[] };
 
 export const productStatusLabel: Record<ProductStatus, string> = { ACTIVE: "Активен", DRAFT: "Чернова", ARCHIVED: "Архивиран" };
 export const quoteStatusLabel: Record<QuoteStatusValue, string> = { NEW: "Ново", REVIEWING: "В работа", QUOTED: "Изпратена оферта", ACCEPTED: "Прието", DECLINED: "Отказано" };

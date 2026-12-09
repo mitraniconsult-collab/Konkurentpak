@@ -13,5 +13,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CartPage({ params }: Props) {
   const { locale } = await params;
   if (!validLocale(locale)) notFound();
-  return <PublicShell locale={locale}><nav className="breadcrumbs"><a href={`/?lang=${locale}`}>{locale === "en" ? "Home" : "Начало"}</a><span>/</span><a href={`/${locale}/products`}>{locale === "en" ? "Catalogue" : "Каталог"}</a></nav><Checkout locale={locale} /></PublicShell>;
+  return <PublicShell locale={locale}><nav className="breadcrumbs"><a href={`/${locale}`}>{locale === "en" ? "Home" : "Начало"}</a><span>/</span><a href={`/${locale}/products`}>{locale === "en" ? "Catalogue" : "Каталог"}</a></nav><Checkout locale={locale} /></PublicShell>;
 }

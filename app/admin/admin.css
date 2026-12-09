@@ -721,3 +721,12 @@
   .kpa .slip { padding: 20px; } .kpa .slip-meta { grid-template-columns: 1fr; }
   .kpa .order-view .title-row .actions .btn:not(.primary) { flex: none; }
 }
+
+/* statistics: the way to an order */
+.kpa .funnel { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kpa .funnel li { display: grid; grid-template-columns: 190px minmax(0, 1fr) 64px 150px; gap: 14px; align-items: center; }
+.kpa .funnel .track { height: 10px; border-radius: 5px; background: var(--raised); overflow: hidden; }
+.kpa .funnel .fill { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
+.kpa .funnel b { text-align: right; font-weight: 600; }
+.kpa .funnel small { color: var(--muted); font-size: 12px; }
+@media (max-width: 720px) { .kpa .funnel li { grid-template-columns: minmax(0, 1fr) auto; } .kpa .funnel .track { grid-column: 1 / -1; grid-row: 2; } .kpa .funnel small { grid-column: 1 / -1; } }

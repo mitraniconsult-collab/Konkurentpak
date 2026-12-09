@@ -1,0 +1,38 @@
+// The homepage's words in both languages, from the static prototype.
+export const homeCopy = {
+  bg: {
+    title: "Конкурент Пак — Онлайн магазин за опаковки от велпапе", description: "Онлайн магазин на Конкурент Пак ЕООД: кашони, кутии и опаковки от велпапе по ваш размер. Доставка с Еконт и Спиди.",
+    ticker: "Опаковки по индивидуален проект ✦ Размери и количества по заявка ✦ Разгледайте нашите изпълнения",
+    h1: "Конкурент Пак — онлайн магазин за опаковки от велпапе", heroCta: "Към продуктите",
+    cats: { slotted: "Слотерни опаковки", diecut: "Щанцови опаковки", laminated: "Каширани опаковки", custom: "Нестандартни опаковки" },
+    crumbHome: "Начало", shopTitle: "Продукти", filters: "Филтри", sort: "Подреди", sortPop: "Най-търсени", sortName: "Име", fCat: "Категория", reset: "Изчисти филтрите",
+    count: (n: number) => `${n} ${n === 1 ? "продукт" : "продукта"}`, noResults: "Няма продукти по тези критерии.", made: "По заявка", quote: "Поискайте оферта", onRequest: "Цена по запитване",
+    customTag: "Кутия по ваш размер", customTitle: "Не намирате нужния размер?", customText: "Изпратете размерите и количеството и ще ви изготвим оферта за кутия, която да пасне на вашите нужди.", quoteBtn: "Поискайте оферта",
+    quoteTitle: "Запитване за оферта", quoteFor: (p: string) => `Продукт: ${p}`, quoteGeneric: "Кутия по ваш размер", name: "Име и фамилия", email: "Имейл", len: "Дължина", wid: "Ширина", hei: "Височина", qtyL: "Количество", notes: "Бележка (по избор)", send: "Изпрати запитването", sending: "Изпращане…", close: "Затвори",
+    qSent: "Запитването е получено. Номер:", qFailed: "Няма потвърждение за получено запитване. Моля, свържете се с нас по телефон или имейл, преди да изпратите отново.",
+    matTitle: "Видове гофрирани картони", matText: "Предлагаме гофрирани картони с вълни тип Е, В и С, както и комбинирани Е+С и В+С. Различията се определят от височината и интервала между вълните, което влияе на здравината им.", waveType: "Тип вълна", waveHeight: "Височина",
+    waves: [["E", "· дисплеи, кутии за пица, козметика", "1,5–2,0 mm"], ["B", "· подложки и разделители", "2,5–3,0 mm"], ["C", "· транспортни кутии, стъкло, мебели", "3,5–4,0 mm"], ["EC", "· петслоен", "5,0–5,5 mm"], ["BC", "· петслоен", "6,5–7,0 mm"]],
+    macro: "Макро", macroCap: "Трислоен картон: два покривни слоя и един гофриран", macroAria: "Анимация: профил на гофрирана вълна",
+    aboutTitle: "Кои сме ние", aboutText: "Надеждният партньор, който ще расте заедно с вас. Избирайки Конкурент Пак, вие стъпвате към иновативни опаковъчни решения, които ще подпомогнат увеличаването на пазарния дял на вашите продукти.",
+    counts: [[4, "продуктови групи"], [5, "типа вълна"], [2, "вида картон: 3- и 5-слоен"]],
+    newsTitle: "Новини и промоции на вашия имейл.", newsText: "Пишете ни и ще ви изпращаме новите продукти и промоциите.", subscribe: "Пишете ни", newsSubject: "Абонамент за новини и промоции",
+  },
+  en: {
+    title: "Konkurent Pak — Online shop for corrugated packaging", description: "Konkurent Pak online shop: corrugated boxes, cartons and packaging made to your size. Delivery with Econt and Speedy.",
+    ticker: "Custom packaging design ✦ Dimensions and quantities on request ✦ Explore our completed work",
+    h1: "Konkurent Pak — online shop for corrugated packaging", heroCta: "See products",
+    cats: { slotted: "Slotted boxes", diecut: "Die-cut boxes", laminated: "Litho-laminated packs", custom: "Custom packaging" },
+    crumbHome: "Home", shopTitle: "Products", filters: "Filters", sort: "Sort", sortPop: "Most popular", sortName: "Name", fCat: "Category", reset: "Clear filters",
+    count: (n: number) => `${n} ${n === 1 ? "product" : "products"}`, noResults: "No products match these filters.", made: "Made to order", quote: "Request a quote", onRequest: "Price on request",
+    customTag: "Custom-size box", customTitle: "Can’t find your size?", customText: "Send us the dimensions and quantity and we will prepare a quote for a box that fits your needs.", quoteBtn: "Request a quote",
+    quoteTitle: "Request a quote", quoteFor: (p: string) => `Product: ${p}`, quoteGeneric: "Custom-size box", name: "Full name", email: "Email", len: "Length", wid: "Width", hei: "Height", qtyL: "Quantity", notes: "Note (optional)", send: "Send request", sending: "Sending…", close: "Close",
+    qSent: "Your enquiry was received. Reference:", qFailed: "Your enquiry has not been confirmed. Please contact us by phone or email before submitting again.",
+    matTitle: "Corrugated board types", matText: "We offer corrugated board in E, B and C flutes, plus the combined E+C and B+C double wall grades. Flute height and pitch decide the board’s strength.", waveType: "Flute", waveHeight: "Height",
+    waves: [["E", "· displays, pizza boxes, cosmetics", "1,5–2,0 mm"], ["B", "· pads and dividers", "2,5–3,0 mm"], ["C", "· shipping boxes, glass, furniture", "3,5–4,0 mm"], ["EC", "· double wall", "5,0–5,5 mm"], ["BC", "· double wall", "6,5–7,0 mm"]],
+    macro: "Macro", macroCap: "Single wall board: two liners and one fluted medium", macroAria: "Animation: corrugated flute profile",
+    aboutTitle: "Who we are", aboutText: "A reliable partner that grows with you. Konkurent Pak develops packaging solutions that help your products win market share.",
+    counts: [[4, "product groups"], [5, "flute types"], [2, "board types: single and double wall"]],
+    newsTitle: "News and offers in your inbox.", newsText: "Write to us and we will send you new products and offers.", subscribe: "Write to us", newsSubject: "Subscription to news and offers",
+  },
+} as const;
+export type HomeCopy = typeof homeCopy.bg | typeof homeCopy.en;

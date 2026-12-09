@@ -9,7 +9,25 @@ import { BarList, Failed, LineChart, Loading, useTitle } from "../_lib/ui";
 const LABELS: Record<string, [string, string]> = {
   pageview: ["Преглеждания", "Отворени страници"], click: ["Кликвания", "Записват се само като клетка от мрежа 10 × 10"],
   quote_open: ["Отворени форми за запитване", "Посетителят е отворил формата"], quote_sent: ["Изпратени запитвания", "Запитването е получено"], chat_open: ["Отворен чат", "Посетителят е отворил чата"],
+  add_to_cart: ["Добавяния в количката", ""], checkout_start: ["Започнати поръчки", ""], order_placed: ["Изпратени поръчки", ""],
 };
+// The way to an order, step by step; each step counts visitors who reached it.
+const STEPS: [keyof NonNullable<Stats["funnel"]>, string][] = [["product", "Видели продукт"], ["added", "Добавили в количката"], ["cart", "Отворили количката"], ["checkout", "Започнали поръчка"], ["placed", "Изпратили поръчка"]];
+
+function Funnel({ stats }: { stats: Stats }) {
+  const f = stats.funnel ?? { product: 0, added: 0, cart: 0, checkout: 0, placed: 0 }, top = Math.max(1, f.product);
+  const share = (n: number, of: number) => of ? `${Math.round(n / of * 100)}%` : "—";
+  return <section className="card mb"><div className="card-head"><h2>Пътят до поръчка</h2><div className="meta">посетители, стигнали до всяка стъпка</div></div>
+    <div className="card-body">
+      {f.product ? <ol className="funnel">{STEPS.map(([key, label], i) => { const n = f[key], prev = i ? f[STEPS[i - 1][0]] : 0; return <li key={key}>
+        <span className="step">{label}</span>
+        <span className="track"><span className="fill" style={{ width: `${Math.max(n ? 1.5 : 0, n / top * 100)}%` }} /></span>
+        <b className="num">{int(n)}</b>
+        <small className="num">{i ? `${share(n, prev)} от предходната` : ""}</small>
+      </li>; })}</ol> : <p className="empty-line">Още няма посетители на продуктови страници за периода.</p>}
+      <p className="muted small mt">Броят се само посетителите със съгласие за анализ. {stats.orders != null && <>Всички поръчки за периода, със и без съгласие: <b className="ink num">{int(stats.orders)}</b>.</>}</p>
+    </div></section>;
+}
 
 export default function Analytics() {
   useTitle("Статистика");
@@ -33,6 +51,7 @@ export default function Analytics() {
         <div className="kpi"><div className="label">Сесии</div><div className="value num">{int(data.sessions)}</div><div className="delta">отделни посещения</div></div>
         {(["pageview", "quote_sent", "chat_open"] as const).map(t => <div className="kpi" key={t}><div className="label">{LABELS[t][0]}</div><div className="value num">{int(count(t))}</div><div className="delta">{LABELS[t][1]}</div></div>)}
       </div></div>
+      <Funnel stats={data} />
       <div className="grid g-2-1 mb">
         <section className="card"><div className="card-head"><h2>Преглеждания по дни</h2><div className="meta"><span>последните {days} дни</span><span>днес досега: <b className="num ink">{int(todayViews)}</b></span></div></div>
           <div className="card-body"><LineChart points={fullDays.map(d => ({ label: new Intl.DateTimeFormat("bg-BG", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(new Date(d.day)), value: d.views }))} height={272} /></div></section>

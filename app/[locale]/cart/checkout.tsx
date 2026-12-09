@@ -55,7 +55,8 @@ export function Checkout({ locale }: { locale: "bg" | "en" }) {
   const [priced, setPriced] = useState<Priced | null>(null), [state, setState] = useState<"loading" | "ready" | "error" | "offline">("loading");
   const [delivery, setDelivery] = useState<DeliveryMethodValue>("ECONT_OFFICE"), [company, setCompany] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [bad, setBad] = useState(""), [receipt, setReceipt] = useState<Receipt | null>(null);
-  const request = useRef(0), formRef = useRef<HTMLFormElement>(null);
+  const request = useRef(0), formRef = useRef<HTMLFormElement>(null), started = useRef(false);
+  const announce = (step: string) => dispatchEvent(new CustomEvent("kp-track", { detail: step }));
   const items = cart ? Object.entries(cart).map(([productId, quantity]) => ({ productId, quantity })) : [];
 
   async function price() {
@@ -87,6 +88,7 @@ export function Checkout({ locale }: { locale: "bg" | "en" }) {
       }) });
       const data = await response.json().catch(() => ({}));
       if ((response.status === 201 || response.status === 200) && data.order) {
+        if (response.status === 201) announce("order_placed");
         setReceipt({ ...data.order, mail: !!data.mail }); writeCart({});
         try { sessionStorage.removeItem("kp_order_attempt"); } catch { /* nothing kept */ }
         scrollTo({ top: 0 }); return;
@@ -133,7 +135,7 @@ export function Checkout({ locale }: { locale: "bg" | "en" }) {
           <div className="cart-sum"><Totals t={t} fmt={fmt} totals={priced} /><div><span>{t.shipping}</span><span>{delivery === "PICKUP" ? "—" : t.courier}</span></div></div>
         </section>
 
-        <form className="order-form" ref={formRef} onSubmit={submit} method="post">
+        <form className="order-form" ref={formRef} onSubmit={submit} method="post" onInput={() => { if (!started.current) { started.current = true; announce("checkout_start"); } }}>
           <div className="order-grid">
             <fieldset><legend>{t.contact}</legend>
               <label>{t.name}<input name="customerName" required minLength={2} maxLength={120} autoComplete="name" aria-invalid={bad === "customerName" || undefined} /></label>
